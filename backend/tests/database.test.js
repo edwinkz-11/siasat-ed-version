@@ -19,7 +19,7 @@ test('primary key setiap tabel hanya kolom id (auto increment)', async () => {
     WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = ${schema()} AND k.table_name ${own}`);
   const tables = await query(`SELECT table_name AS t FROM information_schema.tables
     WHERE table_schema = ${schema()} AND table_type = 'BASE TABLE' AND table_name ${own}`);
-  assert.strictEqual(tables.length, 27);
+  assert.strictEqual(tables.length, 28);
   assert.strictEqual(rows.length, tables.length, 'tidak boleh ada composite key atau tabel tanpa PK');
   rows.forEach((r) => assert.strictEqual(r.c, 'id', r.t));
 });
@@ -46,7 +46,7 @@ test('CHECK menolak nilai mustahil', async () => {
 test('semua foreign key punya aturan ON UPDATE CASCADE', async () => {
   const rows = await query(`SELECT constraint_name AS n, update_rule AS u, delete_rule AS d
     FROM information_schema.referential_constraints WHERE constraint_schema = ${schema()}`);
-  assert.strictEqual(rows.length, 35);
+  assert.strictEqual(rows.length, 37);
   rows.forEach((r) => {
     assert.strictEqual(r.u, 'CASCADE', r.n);
     assert.ok(['CASCADE', 'RESTRICT'].includes(r.d), `${r.n}: ${r.d}`);
@@ -65,5 +65,5 @@ test('migrasi bisa di-rollback penuh lalu dijalankan ulang', async () => {
   await db.migrate.rollback(undefined, true);
   const [batch, files] = await db.migrate.latest();
   assert.strictEqual(batch, 1);
-  assert.strictEqual(files.length, 3);
+  assert.strictEqual(files.length, 4);
 });

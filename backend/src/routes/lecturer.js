@@ -143,7 +143,7 @@ router.get('/classes/:id', async (req, res) => {
     m.is_open = Boolean(m.attendance_opened_at && !m.attendance_closed_at);
     m.present_count = attendance.filter((a) => a.meeting_id === m.id && a.status === 'PRESENT').length;
   }
-  const files = await db('class_files').where({ class_id: classId }).orderBy('id', 'desc').select('id', 'file_name', 'uploaded_at');
+  const files = await db('class_files').where({ class_id: classId }).orderBy('id', 'desc').select('id', 'file_name', 'uploaded_at', 'is_rps');
   res.json({
     class: { ...klass, period: academic.periodLabel(klass) },
     participants: list,
@@ -159,11 +159,16 @@ const meetingRules = {
   meeting_date: { required: true, type: 'date', label: 'Tanggal' },
   topic: { required: true, max: 200, label: 'Materi' },
 };
+// Hanya http/https agar tidak bisa disisipi tautan berbahaya
+const link = (label) => ({ max: 500, label, pattern: /^https?:\/\/\S+$/i, message: `${label} harus diawali http:// atau https://` });
+const linkRules = { material_url: link('Link materi'), meet_url: link('Link meet') };
+/** Link yang tidak dikirim tidak diubah, link yang dikirim kosong dihapus. */
+const meetingData = (body) => ({ ...validate(body, meetingRules), ...validate(body, linkRules, { partial: true }) });
 
 router.post('/classes/:id/meetings', async (req, res) => {
   const classId = toId(req.params.id);
   await ownClass(req.lecturer.id, classId);
-  const data = validate(req.body, meetingRules);
+  const data = meetingData(req.body);
   if (await db('meetings').where({ class_id: classId, meeting_number: data.meeting_number }).first()) {
     fail(409, 'Nomor pertemuan sudah ada');
   }
@@ -173,7 +178,7 @@ router.post('/classes/:id/meetings', async (req, res) => {
 
 router.put('/meetings/:id', async (req, res) => {
   const meeting = await ownMeeting(req.lecturer.id, toId(req.params.id));
-  await db('meetings').where({ id: meeting.id }).update(validate(req.body, meetingRules));
+  await db('meetings').where({ id: meeting.id }).update(meetingData(req.body));
   res.json({ message: 'Pertemuan diperbarui' });
 });
 
@@ -201,11 +206,13 @@ router.get('/meetings/:id/attendance', async (req, res) => {
   const meeting = await ownMeeting(req.lecturer.id, toId(req.params.id));
   const list = await participants(meeting.class_id);
   const records = await db('attendances').where({ meeting_id: meeting.id });
+  const feedbacks = await db('meeting_feedbacks').where({ meeting_id: meeting.id });
   res.json({
     meeting,
     rows: list.map((p) => {
       const record = records.find((r) => r.enrollment_id === p.enrollment_id);
-      return { enrollment_id: p.enrollment_id, nim: p.nim, name: p.name, status: record?.status || null, attended_at: record?.attended_at || null };
+      return { enrollment_id: p.enrollment_id, nim: p.nim, name: p.name, status: record?.status || null, attended_at: record?.attended_at || null,
+        feedback: feedbacks.find((f) => f.enrollment_id === p.enrollment_id)?.content ?? null };
     }),
   });
 });
@@ -244,6 +251,7 @@ router.post('/classes/:id/files', async (req, res, next) => {
   try {
     await insert(db, 'class_files', {
       class_id: toId(req.params.id), file_name: original, file_url: req.file.filename, uploaded_at: new Date(),
+      is_rps: ['1', 'on', 'true'].includes(req.body?.is_rps),
     });
   } catch (error) {
     removeFile(req.file.filename); // jangan tinggalkan berkas yatim

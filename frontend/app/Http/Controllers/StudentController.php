@@ -78,6 +78,16 @@ class StudentController extends Controller
         return $this->page('student.class', ['data' => $this->api->get("student/classes/$id")]);
     }
 
+    public function participants($id)
+    {
+        return $this->page('student.participants', ['data' => $this->api->get("student/classes/$id/participants")]);
+    }
+
+    public function feedback(Request $request, $id)
+    {
+        return $this->done($this->api->put("student/meetings/$id/feedback", ['content' => (string) $request->input('content')]));
+    }
+
     public function attend($id)
     {
         return $this->done($this->api->post("student/meetings/$id/attend"));

@@ -9,6 +9,8 @@
         <label>Pertemuan ke <input type="number" name="meeting_number" min="1" max="32" value="{{ $data['meeting']['meeting_number'] }}" required></label>
         <label>Tanggal <input type="date" name="meeting_date" value="{{ $data['meeting']['meeting_date'] }}" required></label>
         <label class="grow">Materi <input name="topic" maxlength="200" value="{{ $data['meeting']['topic'] }}" required></label>
+        <label class="grow">Link materi <input type="url" name="material_url" maxlength="500" value="{{ $data['meeting']['material_url'] }}" placeholder="https://"></label>
+        <label class="grow">Link meet <input type="url" name="meet_url" maxlength="500" value="{{ $data['meeting']['meet_url'] }}" placeholder="https://"></label>
         <button class="btn">Ubah pertemuan</button>
     </form>
     <form method="post" action="{{ route('lecturer.attendance.save', $id) }}">
@@ -16,7 +18,7 @@
         @method('PUT')
         <div class="table-wrap">
             <table>
-                <thead><tr><th>NIM</th><th>Nama</th><th>Waktu mengisi</th><th>Status</th></tr></thead>
+                <thead><tr><th>NIM</th><th>Nama</th><th>Waktu mengisi</th><th>Status</th><th>Kritik &amp; saran</th></tr></thead>
                 <tbody>
                     @forelse ($data['rows'] as $r)
                         <tr>
@@ -30,9 +32,10 @@
                                     @endforeach
                                 </select>
                             </td>
+                            <td>{{ $r['feedback'] ?? '-' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="empty">Belum ada peserta.</td></tr>
+                        <tr><td colspan="5" class="empty">Belum ada peserta.</td></tr>
                     @endforelse
                 </tbody>
             </table>

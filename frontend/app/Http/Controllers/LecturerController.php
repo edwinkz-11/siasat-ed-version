@@ -27,12 +27,12 @@ class LecturerController extends Controller
 
     public function storeMeeting(Request $request, $id)
     {
-        return $this->done($this->api->post("lecturer/classes/$id/meetings", $request->only(['meeting_number', 'meeting_date', 'topic'])));
+        return $this->done($this->api->post("lecturer/classes/$id/meetings", $request->only(['meeting_number', 'meeting_date', 'topic', 'material_url', 'meet_url'])));
     }
 
     public function updateMeeting(Request $request, $id)
     {
-        return $this->done($this->api->put("lecturer/meetings/$id", $request->only(['meeting_number', 'meeting_date', 'topic'])));
+        return $this->done($this->api->put("lecturer/meetings/$id", $request->only(['meeting_number', 'meeting_date', 'topic', 'material_url', 'meet_url'])));
     }
 
     public function openAttendance($id)
@@ -73,7 +73,7 @@ class LecturerController extends Controller
             throw new ApiException(422, 'Pilih berkas yang valid. Periksa juga batas upload_max_filesize di PHP.');
         }
 
-        return $this->done($this->api->upload("lecturer/classes/$id/files", 'file', $file->getRealPath(), $file->getClientOriginalName()));
+        return $this->done($this->api->upload("lecturer/classes/$id/files", 'file', $file->getRealPath(), $file->getClientOriginalName(), ['is_rps' => $request->boolean('is_rps') ? '1' : '0']));
     }
 
     public function file($id)

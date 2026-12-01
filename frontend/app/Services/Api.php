@@ -62,9 +62,9 @@ class Api
         return $this->handle(fn ($c) => $c->delete($url))->json() ?? [];
     }
 
-    public function upload(string $url, string $field, string $path, string $name): array
+    public function upload(string $url, string $field, string $path, string $name, array $data = []): array
     {
-        return $this->handle(fn ($c) => $c->attach($field, file_get_contents($path), $name)->post($url))->json() ?? [];
+        return $this->handle(fn ($c) => $c->attach($field, file_get_contents($path), $name)->post($url, $data))->json() ?? [];
     }
 
     /** Teruskan berkas atau PDF dari backend ke peramban. */

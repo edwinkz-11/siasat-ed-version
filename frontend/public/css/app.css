@@ -269,3 +269,10 @@ td.row-actions > * { display: inline-block; margin: 0 .3rem .3rem 0; vertical-al
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Jadwal, presensi, peserta */
+.nowrap { white-space: nowrap; }
+tr.own-row td { color: #B91C1C; font-weight: 600; }
+td details textarea { display: block; width: 100%; min-width: 220px; margin: .4rem 0; }
+td details summary { cursor: pointer; color: var(--color-primary); }
+table.compact th, table.compact td { padding-left: .5rem; padding-right: .5rem; font-size: var(--size-small); }

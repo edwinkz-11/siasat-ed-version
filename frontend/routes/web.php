@@ -38,7 +38,9 @@ Route::middleware('role:STUDENT')->prefix('student')->name('student.')->controll
     Route::get('/study-results', 'studyResults')->name('results');
     Route::get('/schedule', 'schedule')->name('schedule');
     Route::get('/classes/{id}', 'classDetail')->name('class')->whereNumber('id');
+    Route::get('/classes/{id}/participants', 'participants')->name('participants')->whereNumber('id');
     Route::post('/meetings/{id}/attend', 'attend')->name('attend')->whereNumber('id');
+    Route::put('/meetings/{id}/feedback', 'feedback')->name('feedback')->whereNumber('id');
     Route::get('/transcript', 'transcript')->name('transcript');
     Route::get('/invoices', 'invoices')->name('invoices');
     Route::post('/invoices/{id}/va', 'requestVa')->name('invoices.va')->whereNumber('id');

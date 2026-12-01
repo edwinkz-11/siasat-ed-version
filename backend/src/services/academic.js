@@ -100,7 +100,7 @@ async function decorateClasses(rows, key = 'class_id', conn = db) {
     .join('lecturers as l', 'l.id', 'cl.lecturer_id')
     .whereIn('cl.class_id', ids)
     .orderBy('cl.role')
-    .select('cl.id', 'cl.class_id', 'cl.role', 'l.name', 'l.id as lecturer_id');
+    .select('cl.id', 'cl.class_id', 'cl.role', 'l.name', 'l.code', 'l.id as lecturer_id');
   for (const row of rows) {
     row.schedules = schedules
       .filter((s) => s.class_id === row[key])

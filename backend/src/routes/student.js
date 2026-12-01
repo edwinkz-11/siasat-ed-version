@@ -298,9 +298,13 @@ router.get('/study-card/pdf', async (req, res) => {
 async function studyResults(studentId, periodId) {
   const all = await academic.gradedRows(studentId);
   const taken = [...new Set(all.map((r) => r.period_id))];
-  const periods = (await db('academic_periods').whereIn('id', taken).orderBy('start_date', 'desc'))
+  // Hasil Studi = semester lalu, yaitu periode tepat sebelum periode aktif. Saat admin mengaktifkan
+  // semester baru, "semester lalu" bergeser dan halaman otomatis kosong sampai nilainya masuk.
+  const active = await academic.activePeriod();
+  const previous = active ? await db('academic_periods').where('start_date', '<', active.start_date).orderBy('start_date', 'desc').first() : null;
+  const periods = (await db('academic_periods').whereIn('id', previous ? [...taken, previous.id] : taken).orderBy('start_date', 'desc'))
     .map((p) => ({ id: p.id, label: academic.periodLabel(p) }));
-  const selected = Number(periodId) || periods[0]?.id || null;
+  const selected = Number(periodId) || previous?.id || periods[0]?.id || null;
   const rows = all.filter((r) => r.period_id === selected)
     .map((r) => ({ ...r, quality_points: r.credits * r.grade_point }));
   return {

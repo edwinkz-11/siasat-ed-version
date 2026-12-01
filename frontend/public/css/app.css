@@ -298,3 +298,29 @@ table.compact th, table.compact td { padding-left: .5rem; padding-right: .5rem; 
 .stat-static:hover { transform: none; box-shadow: var(--shadow); }
 @media (max-width: 900px) { .report-stats { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .filter-actions .btn { width: 100%; } .filter-actions .push-right { margin-left: 0; } }
+
+/* Hasil studi */
+.khs-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; justify-content: space-between; }
+.khs-head .toolbar { margin: 0; }
+.khs-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.khs-summary .card { margin: 0; text-align: center; }
+.khs-summary span { display: block; color: var(--color-primary-dark); font-size: var(--size-small); }
+.khs-summary strong { display: block; font-size: 1.9rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.khs-summary .khs-gpa { background: var(--color-primary); color: var(--color-on-primary); }
+.khs-summary .khs-gpa span { color: var(--color-on-primary); }
+.khs-title { margin: 0 0 .6rem; font-size: 1.1rem; }
+.grade-table th, .grade-table td { vertical-align: middle; white-space: nowrap; }
+.grade-table .grow { width: 100%; white-space: normal; min-width: 11rem; }
+.grade-table .mid { text-align: center; }
+.grade-table thead th.num { text-align: right; }
+.grade-table .grade-chip { display: inline-block; min-width: 2.4rem; padding: .1rem .5rem; border-radius: 999px; background: var(--color-primary-light); color: var(--color-primary-dark); font-weight: 700; }
+.grade-table .gpa-row td { font-size: 1.05rem; color: var(--color-primary-dark); }
+.khs-note { margin-top: 1rem; }
+.khs-note h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.khs-note ul { margin: 0; padding-left: 1.1rem; }
+.grade-hint { display: none; margin: 0 0 .4rem; font-size: var(--size-small); }
+@media (max-width: 640px) {
+    .grade-hint { display: block; }
+    .grade-table th, .grade-table td { padding: .55rem .5rem; }
+    .grade-table .grow { min-width: 8rem; }
+}

@@ -14,5 +14,14 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diperbaiki (pengujian angka)
+- Nominal rupiah wajib angka bulat. Isian seperti `1.000` atau `1000.5` ditolak.
+- Isian angka bulat menolak `true`, heksadesimal, dan notasi `1e3`.
+- Biaya per SKS dibatasi Rp 10.000.000 dan biaya registrasi Rp 100.000.000.
+- Satu tagihan paling banyak 50 komponen. Tarif Rp 0 tidak lagi membuat tagihan pelunasan.
+- Nilai di luar 0 sampai 100 ditolak sebelum dibulatkan.
+- Format rupiah pada PDF tagihan disamakan dengan PDF rekap.
+- Data contoh Bella kini punya tagihan registrasi ulang lunas, sehingga KRS bisa diisi.
+
 ### Cara memperbarui
 Jalankan `npm run db:migrate` di folder `backend`, lalu restart backend.

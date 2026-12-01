@@ -53,6 +53,26 @@ const CLASSES = [
   ['TC739', 'E', 'Riset Operasi', 3, 2, '13:00', '15:00', 'FTI329', 'Bambang Nugraha, M.Si.'],
 ];
 
+/**
+ * KRS hanya bisa diisi kalau tagihan registrasi ulang lunas. Data contoh dilengkapi lewat alur
+ * VA dan pembayaran yang sama dengan aplikasi. Tagihan yang sudah ada tidak diubah.
+ */
+async function ensureRegistrationPaid(student, periodId) {
+  const where = { student_id: student.id, academic_period_id: periodId, invoice_type: 'REGISTRATION' };
+  if (await db('invoices').where(where).whereNot('status', 'CANCELLED').first()) return false;
+  const program = await db('study_programs').where({ id: student.study_program_id }).first();
+  const invoiceId = await transaction((trx) => billing.createInvoice(trx, {
+    studentId: student.id, periodId, type: 'REGISTRATION',
+    items: [
+      { component_name: 'SPP / BPP', amount: program.registration_fee },
+      { component_name: 'Layanan kemahasiswaan', amount: config.studentServiceFee },
+    ],
+  }));
+  const va = await billing.requestVirtualAccount(student.id, invoiceId);
+  await billing.recordPayment({ va_number: va.va_number, amount: va.amount, channel: 'SIMULASI', bank_reference: `CONTOH-REG-${invoiceId}` });
+  return true;
+}
+
 async function main() {
   if (config.isProduction) throw new Error('Tidak boleh dijalankan di production');
   const period = await academic.activePeriod();
@@ -186,6 +206,8 @@ async function main() {
     await trx('accounts').whereNotIn('username', keep).where({ is_active: true })
       .update({ is_active: false, token_version: trx.raw('token_version + 1') });
   });
+  const paidNow = await ensureRegistrationPaid(student, period.id);
+  if (paidNow) console.log('Tagihan registrasi ulang Bella dibuat dan ditandai lunas (data contoh).');
   console.log(`Selesai: ${CLASSES.length} matakuliah, ${MEMBERS.length} peserta, ${MEETINGS} pertemuan per matakuliah, pertemuan ${MEETINGS} dibuka.`);
   console.log(`Akun yang bisa login: ${ADMIN}, ${LECTURER}, ${STUDENT}`);
   if (replaced) console.log(`${replaced} data lama sudah disamarkan.`);

@@ -183,8 +183,8 @@ cd backend
 npm test
 ```
 
-- 187 pengujian otomatis backend lolos pada PostgreSQL dan MariaDB.
-- Pengujian otomatis belum dijalankan pada MySQL. Pemakaian aplikasi di MySQL 8 dan Laravel 13 dicoba secara manual.
+- 193 pengujian otomatis backend lolos pada PostgreSQL, MariaDB, dan MySQL 8.0.
+- Pemakaian aplikasi dengan Laravel 13 dicoba secara manual.
 - Contoh request tersedia di `docs/SIASAT.postman_collection.json`.
 
 ## Pemecahan Masalah

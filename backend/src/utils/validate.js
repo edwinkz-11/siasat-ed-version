@@ -7,6 +7,14 @@ function isCalendarDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value >= '1900';
 }
 
+// Teks angka hanya boleh ditulis biasa. "1.000", "1e3", "0x10" dan true tidak dianggap angka bulat.
+const NUMBER_FORMAT = { int: /^-?\d+$/, number: /^-?(\d+(\.\d*)?|\.\d+)$/ };
+
+function toNumber(value, type) {
+  if (typeof value === 'number') return value;
+  return typeof value === 'string' && NUMBER_FORMAT[type].test(value) ? Number(value) : NaN;
+}
+
 /**
  * Validator kecil. Contoh:
  * validate(req.body, { name: { required: true, max: 100 }, quota: { type: 'int', min: 1 } })
@@ -32,8 +40,10 @@ function validate(input, rules, { partial = false } = {}) {
     }
     const type = rule.type || 'string';
     if (type === 'int' || type === 'number') {
-      value = Number(value);
-      if (!Number.isFinite(value) || (type === 'int' && !Number.isInteger(value))) errors[field] = `${label} harus berupa angka`;
+      value = toNumber(value, type);
+      if (!Number.isFinite(value) || (type === 'int' && !Number.isInteger(value))) {
+        errors[field] = type === 'int' ? `${label} harus berupa angka bulat tanpa titik atau koma` : `${label} harus berupa angka`;
+      }
       else if (rule.min !== undefined && value < rule.min) errors[field] = `${label} minimal ${rule.min}`;
       else if (value > (rule.max ?? 2147483647)) errors[field] = `${label} maksimal ${rule.max ?? 2147483647}`;
     } else if (type === 'bool') {

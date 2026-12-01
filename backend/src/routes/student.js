@@ -6,6 +6,7 @@ const { validate } = require('../utils/validate');
 const { fail, toId } = require('../utils/http');
 const { encrypt, decrypt, mask, sha256Keyed } = require('../utils/crypto');
 const { isWithin, localDate } = require('../utils/time');
+const { rupiah } = require('../utils/format');
 const academic = require('../services/academic');
 const billing = require('../services/billing');
 const enrollment = require('../services/enrollment');
@@ -188,7 +189,6 @@ router.get('/invoices/:id/pdf', async (req, res) => {
     billing.invoiceQuery().where({ 'i.id': toId(req.params.id), 'i.student_id': req.student.id }),
   );
   if (!invoice) fail(404, 'Tagihan tidak ditemukan');
-  const rupiah = (n) => `Rp ${Number(n).toLocaleString('id-ID')}`;
   sendPdf(res, {
     filename: `${invoice.invoice_number}.pdf`,
     title: `Rincian Tagihan ${invoice.invoice_number}`,

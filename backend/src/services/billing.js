@@ -56,7 +56,7 @@ async function syncTuitionInvoice(trx, student, periodId) {
     .forUpdate() // cegah balapan dengan konfirmasi pembayaran bank
     .first();
   if (!invoice) {
-    if (credits > 0) {
+    if (amount > 0) { // tarif Rp 0 tidak perlu tagihan
       await createInvoice(trx, { studentId: student.id, periodId, type: 'TUITION', items: [{ component_name: component, amount }] });
     }
     return;

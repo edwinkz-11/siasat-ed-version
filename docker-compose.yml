@@ -1,0 +1,21 @@
+# Opsional: hanya untuk menyalakan database. Pilih salah satu.
+#   docker compose up -d postgres
+#   docker compose up -d mysql
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: siasat
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: siasat
+    ports: ["127.0.0.1:3306:3306"]
+    volumes: [mysqldata:/var/lib/mysql]
+volumes:
+  pgdata:
+  mysqldata:

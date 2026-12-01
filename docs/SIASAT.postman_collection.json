@@ -1,0 +1,4486 @@
+{
+ "info": {
+  "name": "SIASAT API",
+  "description": "Jalankan berurutan pada data seed baru (npm run db:reset). Bisa diimpor ke Postman atau Thunder Client. Isi pesan response bersifat contoh, status code yang diuji.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://127.0.0.1:3000/api"
+  },
+  {
+   "key": "adminToken",
+   "value": ""
+  },
+  {
+   "key": "studentToken",
+   "value": ""
+  },
+  {
+   "key": "newId",
+   "value": ""
+  },
+  {
+   "key": "dosenToken",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "0 Login",
+   "item": [
+    {
+     "name": "Login admin (200)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"password123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"token\": \"<jwt>\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"password123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Login 672025001 (200)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"identifier\": \"672025001\",\n  \"password\": \"password123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('studentToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"token\": \"<jwt>\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"identifier\": \"672025001\",\n  \"password\": \"password123\"\n}"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "1 Mahasiswa (CRUD)",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nim\": \"672025777\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"postman@student.siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Mahasiswa ditambahkan. Username login = NIM.\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"nim\": \"672025777\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"postman@student.siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tambah kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"NIM wajib diisi\",\"errors\":{\"nim\":\"NIM wajib diisi\",\"name\":\"Nama wajib diisi\",\"study_program_id\":\"Program studi wajib diisi\",\"advisor_id\":\"Dosen wali wajib diisi\",\"intake_year\":\"Angkatan wajib diisi\",\"academic_status\":\"Status akademik wajib diisi\",\"email\":\"Email wajib diisi\",\"password\":\"Kata sandi wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nim\": \"ABC\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"postman@student.siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"NIM berupa angka 5 sampai 15 digit\",\"errors\":{\"nim\":\"NIM berupa angka 5 sampai 15 digit\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"nim\": \"ABC\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"postman@student.siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "NIM duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nim\": \"672025001\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"lain@x.test\",\n  \"password\": \"rahasia123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"NIM sudah terdaftar\",\"errors\":{\"nim\":\"NIM sudah terdaftar\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"nim\": \"672025001\",\n  \"name\": \"Mahasiswa Postman\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"lain@x.test\",\n  \"password\": \"rahasia123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Daftar (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students?q=672025"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "[{\"id\": 1, \"nim\": \"672025001\", \"name\": \"Andreas Nugroho\"}]",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students?q=672025"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Detail (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students/1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"id\": 1, \"nim\": \"672025001\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students/1"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students/1",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"nim\": \"672025001\",\n  \"name\": \"Andreas Nugroho\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"672025001@student.siasat.test\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data mahasiswa diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students/1",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"nim\": \"672025001\",\n  \"name\": \"Andreas Nugroho\",\n  \"study_program_id\": 1,\n  \"advisor_id\": 1,\n  \"intake_year\": 2025,\n  \"academic_status\": \"ACTIVE\",\n  \"email\": \"672025001@student.siasat.test\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2 faculties",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Kode wajib diisi\",\"errors\":{\"code\":\"Kode wajib diisi\",\"name\":\"Nama wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"KODE-TERLALU-PANJANG\",\n  \"name\": \"x\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Kode maksimal 10 karakter\",\"errors\":{\"code\":\"Kode maksimal 10 karakter\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"KODE-TERLALU-PANJANG\",\n  \"name\": \"x\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"FT\",\n  \"name\": \"Fakultas Teknik\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/faculties/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/faculties/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3 study-programs",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Fakultas wajib diisi\",\"errors\":{\"faculty_id\":\"Fakultas wajib diisi\",\"code\":\"Kode wajib diisi\",\"name\":\"Nama wajib diisi\",\"degree_level\":\"Jenjang wajib diisi\",\"required_credits\":\"SKS lulus wajib diisi\",\"registration_fee\":\"Biaya registrasi wajib diisi\",\"fee_per_credit\":\"Biaya per SKS wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S9\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Jenjang tidak dikenal\",\"errors\":{\"degree_level\":\"Jenjang tidak dikenal\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S9\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"faculty_id\": 1,\n  \"code\": \"699\",\n  \"name\": \"Prodi Uji\",\n  \"degree_level\": \"S1\",\n  \"required_credits\": 144,\n  \"registration_fee\": 1000000,\n  \"fee_per_credit\": 100000\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/study-programs/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/study-programs/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "4 courses",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Kode wajib diisi\",\"errors\":{\"code\":\"Kode wajib diisi\",\"study_program_id\":\"Program studi wajib diisi\",\"name\":\"Nama wajib diisi\",\"theory_credits\":\"SKS teori wajib diisi\",\"practice_credits\":\"SKS praktik wajib diisi\",\"recommended_semester\":\"Semester paket wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": \"dua\",\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"SKS teori harus berupa angka\",\"errors\":{\"theory_credits\":\"SKS teori harus berupa angka\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": \"dua\",\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"study_program_id\": 1,\n  \"code\": \"UJ101\",\n  \"name\": \"Uji\",\n  \"theory_credits\": 2,\n  \"practice_credits\": 1,\n  \"recommended_semester\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "5 rooms",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Kode wajib diisi\",\"errors\":{\"code\":\"Kode wajib diisi\",\"name\":\"Nama wajib diisi\",\"capacity\":\"Kapasitas wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"R-X\",\n  \"name\": \"x\",\n  \"capacity\": -1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Kapasitas minimal 1\",\"errors\":{\"capacity\":\"Kapasitas minimal 1\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"R-X\",\n  \"name\": \"x\",\n  \"capacity\": -1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"R-UJI\",\n  \"name\": \"Ruang Uji\",\n  \"capacity\": 30\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/rooms/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/rooms/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "6 grade-scales",
+   "item": [
+    {
+     "name": "Tambah valid (rentang bertumpuk) (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/grade-scales",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"letter\": \"Z\",\n  \"grade_point\": 1,\n  \"min_score\": 0,\n  \"max_score\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Rentang bertumpuk dengan nilai E\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/grade-scales",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"letter\": \"Z\",\n  \"grade_point\": 1,\n  \"min_score\": 0,\n  \"max_score\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/grade-scales",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Huruf wajib diisi\",\"errors\":{\"letter\":\"Huruf wajib diisi\",\"grade_point\":\"Bobot wajib diisi\",\"min_score\":\"Nilai minimum wajib diisi\",\"max_score\":\"Nilai maksimum wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/grade-scales",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/grade-scales",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"letter\": \"Z\",\n  \"grade_point\": 9,\n  \"min_score\": 0,\n  \"max_score\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Bobot maksimal 4\",\"errors\":{\"grade_point\":\"Bobot maksimal 4\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/grade-scales",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"letter\": \"Z\",\n  \"grade_point\": 9,\n  \"min_score\": 0,\n  \"max_score\": 1\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/grade-scales/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/grade-scales/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "7 periods",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Tahun ajaran wajib diisi\",\"errors\":{\"academic_year\":\"Tahun ajaran wajib diisi\",\"semester_type\":\"Semester wajib diisi\",\"start_date\":\"Tanggal mulai wajib diisi\",\"end_date\":\"Tanggal selesai wajib diisi\",\"reregistration_open_at\":\"Registrasi ulang dibuka wajib diisi\",\"reregistration_close_at\":\"Registrasi ulang ditutup wajib diisi\",\"course_registration_open_at\":\"KRS dibuka wajib diisi\",\"course_registration_close_at\":\"KRS ditutup wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-02-31\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Tanggal mulai bukan tanggal yang valid (YYYY-MM-DD)\",\"errors\":{\"start_date\":\"Tanggal mulai bukan tanggal yang valid (YYYY-MM-DD)\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-02-31\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"academic_year\": \"2031/2032\",\n  \"semester_type\": \"ODD\",\n  \"start_date\": \"2031-09-01\",\n  \"end_date\": \"2032-01-31\",\n  \"reregistration_open_at\": \"2031-08-01T08:00\",\n  \"reregistration_close_at\": \"2031-08-10T08:00\",\n  \"course_registration_open_at\": \"2031-08-11T08:00\",\n  \"course_registration_close_at\": \"2031-08-20T08:00\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "8 activity-categories",
+   "item": [
+    {
+     "name": "Tambah valid (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('newId', pm.response.json().id);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Data ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Nama kategori wajib diisi\",\"errors\":{\"name\":\"Nama kategori wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Format salah (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Nama kategori maksimal 50 karakter\",\"errors\":{\"name\":\"Nama kategori maksimal 50 karakter\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Duplikat (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\":\"Data sudah dipakai (harus unik)\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories/{{newId}}",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data diperbarui\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories/{{newId}}",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"name\": \"Kategori Uji\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus (200)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories/{{newId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\":\"Data dihapus\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories/{{newId}}"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Id tidak ada (404)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activity-categories/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activity-categories/999999"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "9 Akun, dosen, kelas, tagihan, kegiatan",
+   "item": [
+    {
+     "name": "Akun admin baru (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/accounts",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"username\": \"admin2\",\n  \"email\": \"admin2@siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Akun admin dibuat\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/accounts",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"username\": \"admin2\",\n  \"email\": \"admin2@siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Dosen baru (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/lecturers",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"code\": \"D099\",\n  \"national_lecturer_number\": \"0600000099\",\n  \"name\": \"Dosen Uji\",\n  \"username\": \"dosen99\",\n  \"email\": \"d99@siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Dosen ditambahkan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/lecturers",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"code\": \"D099\",\n  \"national_lecturer_number\": \"0600000099\",\n  \"name\": \"Dosen Uji\",\n  \"username\": \"dosen99\",\n  \"email\": \"d99@siasat.test\",\n  \"password\": \"rahasia123\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kelas baru (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/classes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"course_id\": 1,\n  \"academic_period_id\": 3,\n  \"class_code\": \"Z\",\n  \"quota\": 30\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Kelas dibuka\",\"id\":9}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/classes",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"course_id\": 1,\n  \"academic_period_id\": 3,\n  \"class_code\": \"Z\",\n  \"quota\": 30\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Jadwal baru (201)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/classes/1/schedules",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"room_id\": 1,\n  \"day_of_week\": 7,\n  \"start_time\": \"07:00\",\n  \"end_time\": \"09:00\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 201,
+       "body": "{\"message\":\"Jadwal disimpan\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/classes/1/schedules",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"room_id\": 1,\n  \"day_of_week\": 7,\n  \"start_time\": \"07:00\",\n  \"end_time\": \"09:00\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Jadwal tidak ada (404)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/schedules/999999"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 404,
+       "body": "{\"message\":\"Data tidak ditemukan\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/schedules/999999"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tagihan kosong (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/invoices",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Mahasiswa wajib diisi\",\"errors\":{\"student_id\":\"Mahasiswa wajib diisi\",\"academic_period_id\":\"Periode wajib diisi\",\"invoice_type\":\"Jenis tagihan wajib diisi\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/invoices",
+        "body": {
+         "mode": "raw",
+         "raw": "{}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kegiatan tanggal mustahil (422)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/activities",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"student_id\": 1,\n  \"category_id\": 1,\n  \"activity_name\": \"x\",\n  \"activity_date\": \"2030-02-31\",\n  \"points\": 1\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Tanggal bukan tanggal yang valid (YYYY-MM-DD)\",\"errors\":{\"activity_date\":\"Tanggal bukan tanggal yang valid (YYYY-MM-DD)\"}}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/activities",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"student_id\": 1,\n  \"category_id\": 1,\n  \"activity_name\": \"x\",\n  \"activity_date\": \"2030-02-31\",\n  \"points\": 1\n}"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "10 Jadwal dan rekap (PDF)",
+   "item": [
+    {
+     "name": "Jadwal saya (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/schedule"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"period\": \"Ganjil 2026/2027\", \"rows\": [{\"day_name\": \"Senin\", \"start_time\": \"07:00\", \"end_time\": \"10:00\", \"code\": \"TC301\", \"room\": \"LAB-RPL\"}]}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/schedule"
+       }
+      }
+     ]
+    },
+    {
+     "name": "PDF jadwal (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/schedule/pdf"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/schedule/pdf"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Rekap saya (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/payments?status=PAID"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"rows\": [{\"nim\": \"672025001\", \"status\": \"PAID\", \"total_amount\": 2650000}], \"totals\": {\"billed\": 2650000, \"paid\": 2650000, \"unpaid\": 0}}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/payments?status=PAID"
+       }
+      }
+     ]
+    },
+    {
+     "name": "PDF rekap (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/payments/pdf"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/payments/pdf"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Intip NIM lain (403)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/payments?nim=672025004"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 403,
+       "body": "{\"message\":\"Anda hanya boleh melihat rekap milik sendiri\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/payments?nim=672025004"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Admin per bulan (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/payments?month=2026-11"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"rows\": [], \"totals\": {}}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/payments?month=2026-11"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Bulan salah (422)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/reports/payments?month=2026-13"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\":\"Bulan berformat YYYY-MM\",\"errors\":{\"month\":\"Bulan berformat YYYY-MM\"}}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/reports/payments?month=2026-13"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "11 Keamanan",
+   "item": [
+    {
+     "name": "SQL injection login (401)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"identifier\": \"admin' OR '1'='1\",\n  \"password\": \"x\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 401,
+       "body": "{\"message\":\"Username/email atau kata sandi salah\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"identifier\": \"admin' OR '1'='1\",\n  \"password\": \"x\"\n}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tanpa token (401)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/students"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 401,
+       "body": "{\"message\":\"Sesi tidak valid, silakan login kembali\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/admin/students"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Peran salah (403)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 403', () => pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 403,
+       "body": "{\"message\":\"Anda tidak memiliki akses ke halaman ini\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "12 Logika dan kestabilan",
+   "item": [
+    {
+     "name": "Login dosen1 (200)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"identifier\": \"dosen1\", \"password\": \"password123\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('dosenToken', pm.response.json().token);"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"token\": \"<jwt>\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"identifier\": \"dosen1\", \"password\": \"password123\"}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Health (200)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/health"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"status\": \"ok\"}",
+       "originalRequest": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Nilai false (422)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{dosenToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/lecturer/classes/6/grades",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"grades\": {\"21\": false}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\": \"Nilai angka harus berupa angka 0 sampai 100\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{dosenToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/lecturer/classes/6/grades",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"grades\": {\"21\": false}}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Nilai valid (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{dosenToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/lecturer/classes/6/grades",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"grades\": {\"21\": 85}}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\": \"Nilai disimpan\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{dosenToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/lecturer/classes/6/grades",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"grades\": {\"21\": 85}}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Buka presensi kedua (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{dosenToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/lecturer/meetings/1/open"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"Tutup dulu presensi pertemuan ke-2\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{dosenToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/lecturer/meetings/1/open"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Bentrok dosen (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/classes/7/schedules",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"room_id\": 1, \"day_of_week\": 1, \"start_time\": \"08:00\", \"end_time\": \"09:00\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"Maria Wulandari, M.T. sudah mengajar TC305 kelas A pada jam itu\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/classes/7/schedules",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"room_id\": 1, \"day_of_week\": 1, \"start_time\": \"08:00\", \"end_time\": \"09:00\"}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Bentrok mahasiswa (409)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/classes/8/schedules",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"room_id\": 1, \"day_of_week\": 1, \"start_time\": \"07:00\", \"end_time\": \"08:00\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"Mahasiswa 672025001 akan bentrok dengan TC301 kelas A\"}",
+       "originalRequest": {
+        "method": "POST",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/classes/8/schedules",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"room_id\": 1, \"day_of_week\": 1, \"start_time\": \"07:00\", \"end_time\": \"08:00\"}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Hapus periode aktif (409)",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/periods/3"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"Periode aktif tidak bisa dihapus. Aktifkan periode lain dulu.\"}",
+       "originalRequest": {
+        "method": "DELETE",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/periods/3"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah SKS matkul terpakai (409)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/courses/6",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"code\": \"TC301\", \"name\": \"Pemrograman Berbasis Platform\", \"study_program_id\": 1, \"theory_credits\": 6, \"practice_credits\": 0, \"recommended_semester\": 3}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"SKS dan program studi tidak bisa diubah\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/courses/6",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"code\": \"TC301\", \"name\": \"Pemrograman Berbasis Platform\", \"study_program_id\": 1, \"theory_credits\": 6, \"practice_credits\": 0, \"recommended_semester\": 3}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ganti username mahasiswa (409)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/accounts/8",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"dina\", \"email\": \"672025004@student.siasat.test\", \"is_active\": true}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 409', () => pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 409,
+       "body": "{\"message\": \"Username mahasiswa harus sama dengan NIM. Ubah NIM lewat menu Mahasiswa.\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/accounts/8",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"username\": \"dina\", \"email\": \"672025004@student.siasat.test\", \"is_active\": true}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tagihan Rp0 (422)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/invoices/2",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"items\": [{\"component_name\": \"x\", \"amount\": 0}]}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\": \"Total tagihan harus lebih dari Rp 0\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/invoices/2",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"items\": [{\"component_name\": \"x\", \"amount\": 0}]}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Ubah sebagian administrasi (200)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/student/administration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"phone_number\": \"081211112222\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "{\"message\": \"Data administrasi tersimpan\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/student/administration",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"phone_number\": \"081211112222\"}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Tanggal lahir masa depan (422)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{studentToken}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/student/administration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"birth_date\": \"2050-01-01\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 422,
+       "body": "{\"message\": \"Tanggal lahir harus sebelum hari ini\"}",
+       "originalRequest": {
+        "method": "PUT",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{studentToken}}"
+         },
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         }
+        ],
+        "url": "{{baseUrl}}/student/administration",
+        "body": {
+         "mode": "raw",
+         "raw": "{\"birth_date\": \"2050-01-01\"}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Cari tanda persen (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students?q=%25"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "[]",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students?q=%25"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Daftar berhalaman (200)",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{adminToken}}"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/students?page=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('ada total', () => pm.response.to.have.header('X-Total-Count'));"
+        ]
+       }
+      }
+     ],
+     "response": [
+      {
+       "name": "diharapkan",
+       "code": 200,
+       "body": "[{\"nim\": \"672025001\"}]",
+       "originalRequest": {
+        "method": "GET",
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{adminToken}}"
+         }
+        ],
+        "url": "{{baseUrl}}/admin/students?page=1"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,153 +1,199 @@
-# SIASAT versi ed
+<div align="center">
 
-Frontend **Laravel**, backend **Node.js (Express)**, database  **MySQL**
-Bukan sistem resmi universitas.
+<img src="frontend/public/images/logo-uksw.png" alt="Logo UKSW" width="110">
 
+# SIASAT Versi Ed
+
+**Sistem informasi akademik berbasis web untuk mahasiswa, dosen, dan admin**
+
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![Database](https://img.shields.io/badge/Database-MySQL%20%7C%20MariaDB%20%7C%20PostgreSQL-4479A1)
+
+</div>
+
+> **Catatan:** proyek ini dibuat untuk tugas kuliah dan **bukan sistem resmi universitas**. Data peserta kelas pada contoh bersifat fiktif.
+
+## Daftar Isi
+
+[Fitur](#fitur) · [Tampilan](#tampilan) · [Arsitektur](#arsitektur) · [Instalasi](#instalasi) · [Akun Demo](#akun-demo) · [Pengujian](#pengujian) · [Struktur Folder](#struktur-folder) · [Dokumentasi](#dokumentasi)
+
+## Fitur
+
+| Peran | Kemampuan |
+|---|---|
+| **Mahasiswa** | Registrasi ulang, tagihan dan virtual account (simulasi), registrasi matakuliah, jadwal kuliah, daftar peserta kelas, presensi, link materi dan meet, kritik dan saran, hasil studi, transkrip, keaktifan |
+| **Dosen** | Persetujuan KRS, kelola pertemuan dan presensi, unggah berkas dan RPS, input nilai, membaca kritik dan saran |
+| **Admin** | Kelola akun dan data master, kelas dan jadwal, tagihan, keaktifan, rekap jadwal dan pembayaran |
+
+Dokumen PDF (kartu studi, transkrip, tagihan, rekap jadwal, dan rekap pembayaran) dibuat langsung oleh backend.
+
+**Keamanan:** autentikasi JWT, kata sandi di-hash dengan bcrypt, data sensitif dienkripsi AES-256-GCM, pembatasan akses per peran, header keamanan, dan pembatas permintaan.
+
+## Tampilan
+
+| Masuk | Jadwal Kuliah |
+|---|---|
+| ![Halaman masuk](docs/screenshots/login.png) | ![Jadwal kuliah](docs/screenshots/jadwal.png) |
+| **Presensi** | **Daftar Peserta** |
+| ![Presensi](docs/screenshots/presensi.png) | ![Daftar peserta](docs/screenshots/peserta.png) |
+
+<details>
+<summary>Dasbor admin</summary>
+
+![Dasbor admin](docs/screenshots/admin.png)
+
+</details>
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    A[Peramban] --> B["Laravel :8000<br>tampilan"]
+    B --> C["API Express :3000<br>logika dan PDF"]
+    C --> D[("Database")]
 ```
-Peramban  ->  Laravel :8000  ->  API Node.js :3000  ->  Database
-```
 
-## Yang perlu terpasang
+| Lapisan | Teknologi |
+|---|---|
+| Frontend | Laravel 13, Blade, CSS dan JavaScript tanpa proses build |
+| Backend | Node.js, Express 5, Knex, PDFKit |
+| Database | MySQL 8, MariaDB, atau PostgreSQL (28 tabel) |
+
+## Instalasi
+
+### Kebutuhan
 
 - Node.js 20 atau lebih baru
-- PHP 8.2 atau lebih baru (ekstensi: mbstring, openssl, curl, fileinfo, dom) dan Composer
-- PostgreSQL 14+ atau MySQL 8 / MariaDB 10.6+ (XAMPP atau Laragon juga bisa)
+- PHP 8.3 atau lebih baru (ekstensi `mbstring`, `openssl`, `curl`, `fileinfo`, `dom`) dan Composer
+- MySQL 8, MariaDB 10.6+, atau PostgreSQL 14+ (Laragon bisa dipakai)
 
-## 1. Database
+### 1. Ambil kode dan buat database
 
-Buat database kosong bernama `siasat`.
+```bash
+git clone https://github.com/edwinkz-11/siasat-ed-version.git
+cd siasat-ed-version
+```
 
 ```sql
 CREATE DATABASE siasat;
 ```
 
-Tidak punya database terpasang tetapi ada Docker: `docker compose up -d postgres` (atau `mysql`).
-
-## 2. Backend
+### 2. Backend
 
 ```bash
 cd backend
 npm install
-cp .env.example .env        # Windows CMD: copy .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 ```
 
-Sesuaikan `.env`. Contoh untuk **PostgreSQL** (bawaan):
+Sesuaikan koneksi database di `backend/.env`. Contoh untuk MySQL di Laragon:
 
-```
-DB_CLIENT=pg
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=password_postgres_kamu
-```
-
-Contoh untuk **MySQL / XAMPP**:
-
-```
+```env
 DB_CLIENT=mysql2
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=
 ```
 
-Lalu:
+Isi tabel dan data contoh, lalu jalankan:
 
 ```bash
 npm run db:migrate
 npm run db:seed
+node scripts/isi-kelas.js
 npm start
 ```
 
-Cek `http://localhost:3000/api/health`, harus muncul `{"status":"ok"}`.
+API siap bila `http://localhost:3000/api/health` menampilkan `{"status":"ok"}`.
 
-## 3. Frontend (terminal kedua)
+### 3. Frontend (terminal kedua)
 
 ```bash
 cd frontend
 composer install
-cp .env.example .env        # Windows CMD: copy .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 php artisan key:generate
 php artisan serve
 ```
 
 Buka `http://localhost:8000`.
 
-## Fitur jadwal dan rekap pembayaran
+## Akun Demo
 
-- Menu **Unduh Jadwal / Rekap Jadwal / Jadwal Mengajar**: filter periode, kelas, semester paket, mahasiswa, lalu **Unduh PDF**.
-- Menu **Rekap Pembayaran**: mahasiswa hanya melihat miliknya, admin bisa semua atau per NIM.
-- Kop surat diatur lewat `INSTITUTION_*` di `backend/.env`. Logo web ada di `frontend/public/images/`, logo PDF (hitam putih) di `backend/assets/images/`.
+Setelah `node scripts/isi-kelas.js` dijalankan, tiga akun berikut aktif (kata sandi: `password123`).
 
-## Akun demo (kata sandi semua: `password123`)
-
-| Username | Peran | Kondisi |
+| Username | Peran | Yang bisa dicoba |
 |---|---|---|
-| admin | Admin | |
-| dosen1 | Dosen | Wali 672025001, 002, 003 |
-| dosen2 | Dosen | Wali 672025004 |
-| 672025001 | Mahasiswa | Lunas, KRS disetujui, presensi sedang dibuka |
-| 672025002 | Mahasiswa | Belum registrasi ulang |
-| 672025003 | Mahasiswa | KRS menunggu persetujuan |
-| 672025004 | Mahasiswa | Tagihan registrasi belum dibayar |
+| `672025002` | Mahasiswa (Bella) | 7 matakuliah, presensi, daftar peserta |
+| `dosen1` | Dosen | Mengelola ketujuh kelas |
+| `admin` | Admin | Data master dan laporan |
 
-Jadwal registrasi ulang dan KRS pada data contoh dihitung dari hari kamu menjalankan seed, jadi tetap terbuka.
+Skrip tersebut menonaktifkan akun lain tanpa menghapus datanya, dan menambahkan 39 peserta fiktif tanpa akses login. Tanpa skrip itu, data bawaan `db:seed` berisi `dosen1` sampai `dosen3` serta mahasiswa `672025001` sampai `672025004` dalam berbagai kondisi administrasi.
 
-## Skenario demo satu semester
+> Ganti seluruh kata sandi dan kunci rahasia sebelum aplikasi dipasang di server publik.
 
-1. Login `672025002`, buka **Registrasi Ulang**, konfirmasi.
-2. Buka **Tagihan**, minta VA, klik **Simulasi bayar**.
-3. Buka **Registrasi Matakuliah**, tambah kelas.
-4. Login `dosen1`, **Persetujuan KRS**, setujui.
-5. Dosen membuka **Kelas Diampu**, buat pertemuan, buka presensi.
-6. Mahasiswa menekan **Presensi** di Jadwal Kuliah.
-7. Dosen mengisi nilai, mahasiswa melihat Hasil Studi dan Transkrip.
+### Alur coba cepat
 
-## Simulasi bank lewat API
+1. Masuk sebagai `672025002`, buka **Jadwal Kuliah**.
+2. Klik **kode** matakuliah untuk melihat peserta.
+3. Klik **Presensi**, lalu **Hadir**.
+4. Masuk sebagai `dosen1`, buka kelas untuk melihat rekap kehadiran.
+
+## Pengujian
+
+Buat database `siasat_test`. **Isinya dihapus setiap kali pengujian dijalankan.**
 
 ```bash
-curl -X POST http://localhost:3000/api/bank/payments \
-  -H "Content-Type: application/json" -H "X-Bank-Key: ganti-kunci-rahasia-bank" \
-  -d '{"va_number":"NOMOR_VA","amount":2650000,"bank_reference":"REF-001","channel":"ATM"}'
+cd backend
+npm test
 ```
 
-Kunci disesuaikan dengan `BANK_API_KEY` di `.env`.
+- 182 pengujian otomatis backend lolos pada PostgreSQL dan MariaDB.
+- Pengujian otomatis belum dijalankan pada MySQL. Pemakaian aplikasi di MySQL 8 dan Laravel 13 dicoba secara manual.
+- Contoh request tersedia di `docs/SIASAT.postman_collection.json`.
 
-## Lupa kata sandi
-
-Belum ada server email. Tautan reset ditulis di terminal backend (hanya mode development).
-
-## Menjalankan uji otomatis
-
-Buat database kedua bernama `siasat_test` (isinya **dihapus** setiap kali uji), lalu `cd backend && npm test`.
-Contoh request ada di `docs/SIASAT.postman_collection.json` (Postman atau Thunder Client).
-
-## Reset data
-
-`cd backend && npm run db:reset`. Perintah ini menghapus semua data.
-
-## Masalah yang sering muncul
+## Pemecahan Masalah
 
 | Gejala | Solusi |
 |---|---|
+| `Could not open input file: artisan` | Jalankan perintah dari folder `frontend` |
 | "Backend tidak bisa dihubungi" | Pastikan `npm start` masih berjalan |
-| Gagal menyambung database | Cek `DB_CLIENT`, port, user, password di `backend/.env` |
+| Gagal menyambung database | Periksa `DB_CLIENT`, port, user, dan password di `backend/.env` |
+| Composer menolak versi PHP | Pakai PHP 8.3 atau lebih baru, cek dengan `php -v` |
 | Unggah berkas di atas 2 MB gagal | Naikkan `upload_max_filesize` dan `post_max_size` di `php.ini` (batas backend 10 MB) |
-| `could not find driver` atau ekstensi hilang | Aktifkan ekstensi PHP yang disebut di atas |
 
-## Catatan jujur soal pengujian
+Mengulang data dari awal: `npm run db:reset` di folder `backend`. **Semua data akan terhapus.**
 
-- Backend diuji otomatis pada PostgreSQL 16 dan MariaDB 10.11. MySQL asli belum diuji.
-- Controller dan halaman Laravel diklik lewat peramban memakai **tiruan kecil Laravel**, karena Packagist tidak bisa diakses di lingkungan pembuatan. `composer install` dan `php artisan serve` dengan Laravel asli **belum pernah dijalankan**. Kalau ada galat, salin pesannya (juga isi `frontend/storage/logs/laravel.log`).
-- `composer.lock` belum ada. Pertama kali jalankan `composer install` (atau `composer update`).
-
-## Hosting
-
-Ikuti `docs/DEPLOY.md`. Hasil pemeriksaan ada di `docs/LAPORAN_QA.md` dan `docs/LAPORAN_UJI_LOGIKA.md`.
-
-## Struktur folder
+## Struktur Folder
 
 ```
-backend/    API, migrasi, seed, uji, font PDF
-frontend/   Laravel (tampilan)
-deploy/     PM2, Nginx, Apache, skrip cadangan
-docs/       ANALISIS, DEPLOY, LAPORAN_QA, LAPORAN_UJI_LOGIKA, skema SQL, koleksi Postman, dummy_data.sql
+siasat-ed-version/
+├── backend/     API, migrasi, seed, skrip, dan pengujian
+├── frontend/    Tampilan Laravel
+├── deploy/      Konfigurasi PM2, Nginx, Apache, dan skrip cadangan
+└── docs/        Analisis, panduan hosting, laporan pengujian, skema SQL
 ```
+
+## Dokumentasi
+
+- [Analisis SRS dan ERD](docs/ANALISIS.md)
+- [Panduan hosting](docs/DEPLOY.md)
+- [Laporan QA](docs/LAPORAN_QA.md)
+- [Laporan uji logika](docs/LAPORAN_UJI_LOGIKA.md)
+
+## Konfigurasi Tambahan
+
+- Kop dokumen PDF diatur lewat `INSTITUTION_*` di `backend/.env`.
+- Tautan reset kata sandi ditulis di terminal backend (mode development, belum ada server email).
+- Pembayaran bank hanya simulasi, bisa dicoba lewat tombol **Simulasi bayar** pada menu Tagihan.
+
+---
+
+<div align="center">
+
+Dikembangkan oleh [edwinkz-11](https://github.com/edwinkz-11) sebagai tugas kuliah.
+Nama dan logo universitas milik pemiliknya masing-masing.
+
+</div>

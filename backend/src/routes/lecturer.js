@@ -94,6 +94,14 @@ router.get('/advisees/:id', async (req, res) => {
   });
 });
 
+// Dosen wali membuka bukti KKM milik mahasiswa bimbingannya sendiri
+router.get('/advisees/:id/kkm/:submissionId/file', async (req, res) => {
+  const student = await ownAdvisee(req.lecturer.id, toId(req.params.id));
+  const record = await db('activity_submissions').where({ id: toId(req.params.submissionId), student_id: student.id }).first();
+  if (!record) fail(404, 'Berkas tidak ditemukan');
+  sendClassFile(res, record, { inline: req.query.inline === '1' });
+});
+
 router.post('/advisees/:id/decisions', async (req, res) => {
   const student = await ownAdvisee(req.lecturer.id, toId(req.params.id));
   const { decision, note } = validate(req.body, {

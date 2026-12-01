@@ -8,6 +8,7 @@ const { encrypt, decrypt, mask, sha256Keyed } = require('../utils/crypto');
 const { isWithin, localDate } = require('../utils/time');
 const { rupiah } = require('../utils/format');
 const academic = require('../services/academic');
+const { tree, levelCode } = require('../services/kkmOptions');
 const billing = require('../services/billing');
 const enrollment = require('../services/enrollment');
 const { sendClassFile } = require('../services/files');
@@ -479,7 +480,7 @@ router.get('/activities', async (req, res) => {
     .where('a.student_id', req.student.id)
     .orderBy('a.activity_date', 'desc')
     .select('a.*', 'c.name as category');
-  res.json({ rows, total_points: rows.reduce((s, r) => s + r.points, 0) });
+  res.json({ rows, rumpun: Object.keys(tree), level_codes: levelCode, total_points: rows.reduce((s, r) => s + r.points, 0) });
 });
 
 module.exports = router;

@@ -24,7 +24,7 @@
                 <dt>Kegiatan</dt><dd>{{ $r['activity_group'] }}</dd>
                 <dt>Posisi</dt><dd>{{ $r['position'] }}</dd>
                 <dt>Waktu dan kategori</dt><dd>{{ $r['activity_time'] }}, {{ $r['level'] }}</dd>
-                <dt>Bukti</dt><dd><a href="{{ route('admin.kkm.file', $r['id']) }}">Unduh file bukti</a></dd>
+                <dt>Bukti</dt><dd class="proof-links"><a class="btn btn-small" href="{{ route('admin.kkm.file', ['id' => $r['id'], 'inline' => 1]) }}" target="_blank" rel="noopener">Lihat bukti</a><a href="{{ route('admin.kkm.file', $r['id']) }}">Unduh file bukti</a></dd>
                 @if ($r['status'] === 'APPROVED')<dt>Poin</dt><dd>{{ $r['points'] }}</dd>@endif
                 @if ($r['status'] === 'REJECTED')<dt>Alasan</dt><dd>{{ $r['review_note'] }}</dd>@endif
             </dl>

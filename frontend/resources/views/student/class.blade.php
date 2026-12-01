@@ -19,7 +19,7 @@
 
     <div class="table-wrap">
         <table>
-            <thead><tr><th>No</th><th>Nama Pertemuan</th><th>RPS / Materi Belajar</th><th>Link Materi</th><th>Join Meet</th><th>Jam Masuk</th><th>Kehadiran</th><th>Kritik &amp; Saran</th></tr></thead>
+            <thead><tr><th>No</th><th>Nama Pertemuan</th><th>RPS / Materi Belajar</th><th>Link Materi</th><th>Join Meet</th><th>Jam Masuk</th><th>Kehadiran</th><th>Pesan</th></tr></thead>
             <tbody>
                 @forelse ($data['meetings'] as $i => $m)
                     <tr>
@@ -47,7 +47,7 @@
                                 <form method="post" action="{{ route('student.feedback', $m['id']) }}">
                                     @csrf
                                     @method('PUT')
-                                    <textarea name="content" rows="3" maxlength="500" aria-label="Kritik dan saran pertemuan {{ $m['meeting_number'] }}">{{ $m['feedback'] }}</textarea>
+                                    <textarea name="content" rows="3" maxlength="500" aria-label="Pesan untuk pertemuan {{ $m['meeting_number'] }}">{{ $m['feedback'] }}</textarea>
                                     <small class="muted">Terlihat oleh dosen pengampu beserta nama kamu.</small>
                                     <button class="btn btn-small">Kirim</button>
                                 </form>

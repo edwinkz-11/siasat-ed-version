@@ -276,3 +276,12 @@ tr.own-row td { color: #B91C1C; font-weight: 600; }
 td details textarea { display: block; width: 100%; min-width: 220px; margin: .4rem 0; }
 td details summary { cursor: pointer; color: var(--color-primary); }
 table.compact th, table.compact td { padding-left: .5rem; padding-right: .5rem; font-size: var(--size-small); }
+
+/* Kepala halaman presensi */
+.class-head { margin-bottom: 1.1rem; }
+.class-head-title { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding-bottom: .8rem; border-bottom: 1px solid var(--color-line); }
+.class-head-title h2 { margin: 0; }
+.code-chip { background: #E8EDFB; color: #14246B; border-radius: 999px; padding: .2rem .75rem; font-weight: 600; font-size: var(--size-small); }
+.class-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin: .9rem 0 0; }
+.class-info dt { color: #606775; font-size: var(--size-small); margin-bottom: .15rem; }
+.class-info dd { margin: 0; font-weight: 600; }

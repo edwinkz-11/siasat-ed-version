@@ -2,14 +2,21 @@
 @use('App\Support\Fmt')
 @section('title', 'Presensi')
 @section('content')
-    <p><a href="{{ route('student.schedule') }}">Kembali ke jadwal</a></p>
-    <p>
-        <strong>{{ $data['class']['code'] }}{{ $data['class']['class_code'] }} - {{ $data['class']['name'] }} {{ $data['class']['class_code'] }}</strong><br>
-        {{ $data['class']['period'] }}<br>
-        @foreach ($data['class']['schedules'] as $s)
-            {{ $s['day_name'] }} {{ $s['start_time'] }}-{{ $s['end_time'] }} ({{ $s['room'] }})<br>
-        @endforeach
-    </p>
+    <p><a class="btn btn-small" href="{{ route('student.schedule') }}">&larr; Kembali ke jadwal</a></p>
+    <div class="card class-head">
+        <div class="class-head-title">
+            <h2>{{ $data['class']['name'] }}</h2>
+            <span class="code-chip">{{ $data['class']['code'] }}{{ $data['class']['class_code'] }}</span>
+        </div>
+        <dl class="class-info">
+            <div><dt>Periode</dt><dd>{{ $data['class']['period'] }}</dd></div>
+            <div><dt>Jadwal</dt><dd>@foreach ($data['class']['schedules'] as $s)<div>{{ $s['day_name'] }}, {{ $s['start_time'] }}-{{ $s['end_time'] }}</div>@endforeach</dd></div>
+            <div><dt>Ruang</dt><dd>@foreach ($data['class']['schedules'] as $s)<div>{{ $s['room'] }}</div>@endforeach</dd></div>
+            <div><dt>Dosen</dt><dd>@foreach ($data['class']['lecturers'] as $l)<div>{{ $l['name'] }}</div>@endforeach</dd></div>
+            <div><dt>Kehadiran</dt><dd>{{ count(array_filter($data['meetings'], fn ($m) => $m['status'] === 'PRESENT')) }} dari {{ count(array_filter($data['meetings'], fn ($m) => $m['attendance_opened_at'] !== null)) }}</dd></div>
+        </dl>
+    </div>
+
     <div class="table-wrap">
         <table>
             <thead><tr><th>No</th><th>Nama Pertemuan</th><th>RPS / Materi Belajar</th><th>Link Materi</th><th>Join Meet</th><th>Jam Masuk</th><th>Kehadiran</th><th>Kritik &amp; Saran</th></tr></thead>

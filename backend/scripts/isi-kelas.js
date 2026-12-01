@@ -16,10 +16,12 @@ const ADMIN = 'admin';
 const LECTURER = 'dosen1';
 const STUDENT = '672025002';
 
+const MEETINGS = 14; // jumlah pertemuan tiap matakuliah
+
 // 39 peserta fiktif. Awalan NIM 672099 sengaja dibuat agar tidak sama dengan NIM sungguhan.
 const MEMBERS = Array.from({ length: 39 }, (_, i) => {
   const number = String(i + 1).padStart(2, '0');
-  return [`6720990${number}`, `Mahasiswa Contoh ${number}`];
+  return [`6720990${number}`, 'Mahasiswa'];
 });
 
 /** Peserta tanpa login yang masih memakai identitas lain diganti dengan identitas fiktif. */
@@ -96,6 +98,7 @@ async function main() {
           intake_year: 2024, academic_status: 'ACTIVE', created_at: now,
         }) };
       }
+      if (row.name !== name) await trx('students').where({ id: row.id }).update({ name });
       memberIds.push(row.id);
     }
 
@@ -121,11 +124,6 @@ async function main() {
           status: 'APPROVED', approved_by: owner.id, approved_at: now, enrolled_at: now,
         });
       }
-      if (!(await one('meetings', { class_id }))) {
-        await insert(trx, 'meetings', {
-          class_id, meeting_number: 1, meeting_date: localDate(now), topic: 'Pendahuluan', attendance_opened_at: now,
-        });
-      }
     }
 
     // Registrasi ulang periode aktif harus selesai agar semester dan beban SKS tampil
@@ -145,6 +143,33 @@ async function main() {
     await trx('course_enrollments').where({ student_id: student.id }).whereIn('class_id', newClasses).update({ approved_by: owner.id });
     await billing.syncTuitionInvoice(trx, student, period.id);
 
+    // 14 pertemuan per matakuliah: 1 sampai 13 sudah selesai (Bella hadir), ke-14 sedang dibuka.
+    // Kelas yang sudah punya 14 pertemuan tidak diubah, agar buka/tutup dari dosen tetap berlaku.
+    for (let i = 0; i < newClasses.length; i++) {
+      const class_id = newClasses[i];
+      const [, , , , day, start] = CLASSES[i];
+      // Hari kuliah terakhir sebelum hari ini, dipakai untuk pertemuan ke-13
+      const sinceClass = ((((now.getDay() + 6) % 7) + 1 - day + 7) % 7) || 7;
+      const existing = await trx('meetings').where({ class_id });
+      if (existing.length >= MEETINGS) continue;
+      const enrollment = await one('course_enrollments', { class_id, student_id: student.id });
+      for (let number = 1; number <= MEETINGS; number++) {
+        const last = number === MEETINGS;
+        const daysAgo = last ? 0 : sinceClass + (MEETINGS - 1 - number) * 7;
+        const date = last ? now : new Date(`${localDate(new Date(now.getTime() - daysAgo * 86400000))}T${start}:00`);
+        const closed = last ? null : new Date(date.getTime() + 30 * 60000);
+        const found = existing.find((m) => m.meeting_number === number);
+        const schedule = { meeting_date: localDate(date), attendance_opened_at: date, attendance_closed_at: closed };
+        let id = found?.id;
+        if (found) await trx('meetings').where({ id }).update(schedule);
+        else id = await insert(trx, 'meetings', { class_id, meeting_number: number, topic: number === 1 ? 'Pendahuluan' : `Materi pertemuan ${number}`, ...schedule });
+        const where = { meeting_id: id, enrollment_id: enrollment.id };
+        if (!last && !(await one('attendances', where))) {
+          await insert(trx, 'attendances', { ...where, status: 'PRESENT', attended_at: date });
+        }
+      }
+    }
+
     // Mahasiswa lain di luar peserta contoh dikeluarkan dari kelas
     const outsiders = await trx('course_enrollments').whereIn('class_id', newClasses)
       .whereNotIn('student_id', [student.id, ...memberIds]).whereIn('status', ['SUBMITTED', 'APPROVED']).select('id', 'student_id');
@@ -161,7 +186,7 @@ async function main() {
     await trx('accounts').whereNotIn('username', keep).where({ is_active: true })
       .update({ is_active: false, token_version: trx.raw('token_version + 1') });
   });
-  console.log(`Selesai: ${CLASSES.length} matakuliah, ${MEMBERS.length} mahasiswa contoh, presensi pertemuan 1 dibuka.`);
+  console.log(`Selesai: ${CLASSES.length} matakuliah, ${MEMBERS.length} peserta, ${MEETINGS} pertemuan per matakuliah, pertemuan ${MEETINGS} dibuka.`);
   console.log(`Akun yang bisa login: ${ADMIN}, ${LECTURER}, ${STUDENT}`);
   if (replaced) console.log(`${replaced} data lama sudah disamarkan.`);
 }

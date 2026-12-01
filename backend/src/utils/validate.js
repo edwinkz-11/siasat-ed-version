@@ -10,6 +10,9 @@ function isCalendarDate(value) {
 // Teks angka hanya boleh ditulis biasa. "1.000", "1e3", "0x10" dan true tidak dianggap angka bulat.
 const NUMBER_FORMAT = { int: /^-?\d+$/, number: /^-?(\d+(\.\d*)?|\.\d+)$/ };
 
+// Bagian depan dan domain tanpa titik ganda, tanpa spasi atau tanda kurung sudut
+const EMAIL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+
 function toNumber(value, type) {
   if (typeof value === 'number') return value;
   return typeof value === 'string' && NUMBER_FORMAT[type].test(value) ? Number(value) : NaN;
@@ -59,10 +62,11 @@ function validate(input, rules, { partial = false } = {}) {
       else value = value.slice(0, 5);
     } else {
       value = String(value);
-      if (type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[field] = `${label} bukan email yang valid`;
+      if (type === 'email' && !EMAIL.test(value)) errors[field] = `${label} bukan email yang valid`;
       else if (rule.min !== undefined && value.length < rule.min) errors[field] = `${label} minimal ${rule.min} karakter`;
       else if (value.length > (rule.max ?? 255)) errors[field] = `${label} maksimal ${rule.max ?? 255} karakter`;
       else if (rule.pattern && !rule.pattern.test(value)) errors[field] = rule.message || `${label} tidak sesuai format`;
+      else if (rule.strong && passwordProblem(value)) errors[field] = passwordProblem(value);
     }
     if (rule.in && !errors[field] && !rule.in.includes(value)) errors[field] = `${label} tidak dikenal`;
     out[field] = value;
@@ -71,4 +75,14 @@ function validate(input, rules, { partial = false } = {}) {
   return out;
 }
 
-module.exports = { validate, isCalendarDate };
+// Kata sandi yang terlalu mudah ditebak. Kata sandi contoh untuk demo (password123) sengaja tidak masuk daftar.
+const COMMON_PASSWORDS = new Set(['password1', 'qwerty123', 'admin123', 'admin1234', 'abc12345', 'abcd1234', 'qwerty12', 'iloveyou1', 'welcome1', 'letmein1', 'siasat123', 'uksw1234', 'user1234', 'test1234', 'passw0rd', 'p@ssw0rd', 'pa55word', '1q2w3e4r', '12345678a', 'a12345678']);
+
+function passwordProblem(value) {
+  if (/^\s*$/.test(value)) return 'Kata sandi tidak boleh kosong atau hanya spasi';
+  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) return 'Kata sandi harus memuat huruf dan angka';
+  if (COMMON_PASSWORDS.has(value.toLowerCase())) return 'Kata sandi terlalu umum, pilih yang lain';
+  return null;
+}
+
+module.exports = { validate, isCalendarDate, passwordProblem };

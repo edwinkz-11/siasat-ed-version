@@ -14,6 +14,12 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diperbaiki (audit SQA)
+- Email dengan titik ganda, tanda kurung sudut, atau domain tidak lengkap ditolak.
+- Kata sandi hanya spasi, tanpa huruf atau angka, atau yang terlalu umum ditolak saat membuat akun, mengganti, dan mereset.
+- Berkas unggahan kosong atau isinya tidak cocok dengan ekstensi (mis. HTML bernama .pdf) ditolak dan tidak tersisa di disk.
+- Pengajuan KKM yang sama tidak bisa tersimpan ganda saat tombol diklik berkali-kali, dan tanggal mustahil seperti 30 Februari ditolak.
+
 ### Diubah (keaktifan, dasbor, dan pesan)
 - Dasbor admin dibuat lebih hidup: sapaan sesuai jam, kartu berwarna, daftar perlu tindakan, grafik tagihan dan pengajuan KKM, pintasan, serta aktivitas terbaru.
 - Tombol **Lihat bukti** membuka berkas bukti KKM di tab baru untuk admin, dosen wali (hanya mahasiswa bimbingannya), dan mahasiswa. Tombol unduh tetap ada. Hanya PDF, gambar, dan teks yang dibuka langsung.

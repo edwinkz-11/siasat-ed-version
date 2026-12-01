@@ -472,3 +472,6 @@ router.get('/activities', async (req, res) => {
 });
 
 module.exports = router;
+
+// Pengajuan Poin KKM
+router.use('/activity-submissions', require('./kkm'));

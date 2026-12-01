@@ -6,13 +6,13 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const PREFIX = { auth: 'auth', bank: 'bank', student: 'student', lecturer: 'lecturer', admin: 'admin', reports: 'reports' };
+const PREFIX = { auth: 'auth', bank: 'bank', student: 'student', lecturer: 'lecturer', admin: 'admin', reports: 'reports', kkm: 'student/activity-submissions' };
 
 const routes = [];
 for (const [file, prefix] of Object.entries(PREFIX)) {
   const source = read(`backend/src/routes/${file}.js`);
   for (const [, method, url] of source.matchAll(/router\.(get|post|put|delete)\(\s*'([^']+)'/g)) {
-    routes.push([method, `${prefix}${url}`]);
+    routes.push([method, `${prefix}${url}`.replace(/\/$/, '')]);
   }
   for (const [, name] of source.matchAll(/^crud\('([\w-]+)'/gm)) {
     for (const method of ['get', 'post']) routes.push([method, `${prefix}/${name}`]);

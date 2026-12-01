@@ -106,3 +106,11 @@ Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->controller(Adm
     Route::post('/activities', 'storeActivity')->name('activities.store');
     Route::delete('/activities/{id}', 'destroyActivity')->name('activities.destroy')->whereNumber('id');
 });
+
+// Pengajuan Poin KKM
+Route::middleware('role:STUDENT')->prefix('student')->name('student.')->controller(\App\Http\Controllers\KkmController::class)->group(function () {
+    Route::get('/activities/submissions', 'index')->name('activities.submissions');
+    Route::get('/activities/submissions/new', 'create')->name('activities.create');
+    Route::post('/activities/submissions', 'store')->name('activities.store');
+    Route::get('/download/activity-proofs/{id}', 'file')->name('activities.proof')->whereNumber('id');
+});

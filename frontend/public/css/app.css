@@ -324,3 +324,14 @@ table.compact th, table.compact td { padding-left: .5rem; padding-right: .5rem; 
     .grade-table th, .grade-table td { padding: .55rem .5rem; }
     .grade-table .grow { min-width: 8rem; }
 }
+
+/* Pengajuan KKM */
+.kkm-tabs { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; }
+.kkm-table .kkm-type { min-width: 14rem; }
+.kkm-table .kkm-type small { display: block; margin-top: .35rem; font-weight: 600; color: var(--color-primary-dark); }
+.kkm-table .kkm-type small:first-child { margin-top: 0; }
+#kkm-form select, #kkm-form textarea, #kkm-form input:not([type=radio]) { width: 100%; min-width: 0; }
+.kkm-label { font-size: var(--size-table); font-weight: 600; align-self: start; }
+.kkm-levels { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.kkm-levels label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 400; }
+#kkm-form input[type=radio] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; box-shadow: none; }

@@ -29,7 +29,7 @@ return [
         'admin.res.accounts' => 'user', 'admin.res.students' => 'users', 'admin.res.lecturers' => 'cap', 'admin.res.faculties' => 'building',
         'admin.res.study-programs' => 'book', 'admin.res.courses' => 'file', 'admin.res.rooms' => 'door', 'admin.res.grade-scales' => 'chart',
         'admin.res.periods' => 'calendar', 'admin.classes' => 'calendar', 'admin.invoices' => 'card', 'admin.res.activity-categories' => 'tag',
-        'admin.activities' => 'star',
+        'admin.activities' => 'star', 'admin.kkm' => 'check',
     ],
 
     'menus' => [
@@ -48,7 +48,7 @@ return [
             'admin.res.courses' => 'Mata Kuliah', 'admin.res.rooms' => 'Ruang', 'admin.res.grade-scales' => 'Skala Nilai',
             'admin.res.periods' => 'Periode Akademik', 'admin.classes' => 'Kelas dan Jadwal', 'admin.invoices' => 'Kelola Tagihan',
             'reports.schedule' => 'Rekap Jadwal', 'reports.payments' => 'Rekap Pembayaran',
-            'admin.res.activity-categories' => 'Kategori Keaktifan', 'admin.activities' => 'Kelola Keaktifan',
+            'admin.res.activity-categories' => 'Kategori Keaktifan', 'admin.activities' => 'Kelola Keaktifan', 'admin.kkm' => 'Pengajuan KKM',
             'password.edit' => 'Ganti Password',
         ],
     ],

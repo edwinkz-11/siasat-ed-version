@@ -5,6 +5,7 @@ const { fail, toId } = require('../utils/http');
 const academic = require('../services/academic');
 const billing = require('../services/billing');
 const { upload, sendClassFile, removeFile } = require('../services/files');
+const { submissions } = require('../services/kkm');
 
 async function ownClass(lecturerId, classId, conn = db) {
   const link = await conn('class_lecturers').where({ lecturer_id: lecturerId, class_id: classId }).first();
@@ -86,6 +87,10 @@ router.get('/advisees/:id', async (req, res) => {
     gpa: summary.gpa,
     earned_credits: summary.earned_credits,
     rows,
+    kkm: {
+      total_points: Number((await db('student_activities').where({ student_id: student.id }).sum({ total: 'points' }).first()).total || 0),
+      submissions: await submissions().where('v.student_id', student.id).orderBy('v.id', 'desc'),
+    },
   });
 });
 

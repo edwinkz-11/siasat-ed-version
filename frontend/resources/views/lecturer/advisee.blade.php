@@ -31,4 +31,5 @@
             <button class="btn btn-danger" name="decision" value="REJECTED">Tolak</button>
         </div>
     </form>
+    @include('lecturer.advisee-kkm', ['kkm' => $data['kkm']])
 @endsection

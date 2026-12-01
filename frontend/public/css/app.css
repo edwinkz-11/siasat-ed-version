@@ -335,3 +335,13 @@ table.compact th, table.compact td { padding-left: .5rem; padding-right: .5rem; 
 .kkm-levels { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
 .kkm-levels label { display: inline-flex; align-items: center; gap: .35rem; font-weight: 400; }
 #kkm-form input[type=radio] { width: 16px; height: 16px; min-height: 0; padding: 0; margin: 0; box-shadow: none; }
+
+/* Verifikasi KKM */
+.kkm-heading { margin: 1.5rem 0 .3rem; font-size: 1.1rem; }
+.kkm-review { margin-bottom: 1rem; }
+.kkm-review-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.kkm-review dl { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); gap: .25rem 1rem; margin: 0 0 .8rem; }
+.kkm-review dt { font-weight: 600; color: var(--color-primary-dark); }
+.kkm-review dd { margin: 0; overflow-wrap: anywhere; }
+.kkm-review .toolbar { margin: .5rem 0 0; }
+@media (max-width: 640px) { .kkm-review dl { grid-template-columns: minmax(0, 1fr); } }

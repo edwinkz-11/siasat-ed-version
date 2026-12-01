@@ -46,7 +46,7 @@ test('CHECK menolak nilai mustahil', async () => {
 test('semua foreign key punya aturan ON UPDATE CASCADE', async () => {
   const rows = await query(`SELECT constraint_name AS n, update_rule AS u, delete_rule AS d
     FROM information_schema.referential_constraints WHERE constraint_schema = ${schema()}`);
-  assert.strictEqual(rows.length, 38);
+  assert.strictEqual(rows.length, 40);
   rows.forEach((r) => {
     assert.strictEqual(r.u, 'CASCADE', r.n);
     assert.ok(['CASCADE', 'RESTRICT'].includes(r.d), `${r.n}: ${r.d}`);
@@ -65,5 +65,5 @@ test('migrasi bisa di-rollback penuh lalu dijalankan ulang', async () => {
   await db.migrate.rollback(undefined, true);
   const [batch, files] = await db.migrate.latest();
   assert.strictEqual(batch, 1);
-  assert.strictEqual(files.length, 5);
+  assert.strictEqual(files.length, 6);
 });

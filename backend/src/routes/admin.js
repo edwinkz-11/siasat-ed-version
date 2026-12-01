@@ -85,7 +85,9 @@ function crud(path, { table, rules, order = 'id', check, canDelete }) {
 
 const code = (max, label = 'Kode') => ({ required: true, max, label });
 const int = (min, max, label) => ({ required: true, type: 'int', min, max, label });
-const money = (label) => ({ required: true, type: 'number', min: 0, max: 999999999, label });
+// Rupiah selalu bilangan bulat. Batas atas mencegah salah ketik nol yang membuat tagihan meluap.
+const money = (label, max = 999999999) => ({ required: true, type: 'int', min: 0, max, label });
+const MAX_INVOICE_ITEMS = 50;
 
 crud('faculties', { table: 'faculties', order: 'code', rules: { code: code(10), name: code(100, 'Nama') } });
 crud('study-programs', {
@@ -93,7 +95,7 @@ crud('study-programs', {
   rules: {
     faculty_id: int(1, 2147483647, 'Fakultas'), code: code(10), name: code(100, 'Nama'),
     degree_level: { required: true, in: ['D3', 'D4', 'S1', 'S2', 'S3'], label: 'Jenjang' },
-    required_credits: int(1, 300, 'SKS lulus'), registration_fee: money('Biaya registrasi'), fee_per_credit: money('Biaya per SKS'),
+    required_credits: int(1, 300, 'SKS lulus'), registration_fee: money('Biaya registrasi', 100000000), fee_per_credit: money('Biaya per SKS', 10000000),
   },
 });
 crud('courses', {
@@ -431,6 +433,7 @@ router.delete('/schedules/:id', async (req, res) => {
 function parseItems(raw) {
   const list = (Array.isArray(raw) ? raw : []).filter((i) => i && (i.component_name || i.amount));
   if (!list.length) fail(422, 'Minimal satu komponen biaya');
+  if (list.length > MAX_INVOICE_ITEMS) fail(422, `Maksimal ${MAX_INVOICE_ITEMS} komponen biaya`);
   const items = list.map((i) => validate(i, { component_name: code(100, 'Nama komponen'), amount: money('Nominal') }));
   const total = items.reduce((sum, i) => sum + i.amount, 0);
   if (total <= 0) fail(422, 'Total tagihan harus lebih dari Rp 0');

@@ -38,12 +38,12 @@
         <label>Jatuh tempo <input type="date" name="due_date" value="{{ old('due_date', $invoice['due_date'] ?? '') }}" @disabled(! $editable)></label>
 
         <table>
-            <thead><tr><th>Komponen biaya</th><th>Nominal (Rp)</th></tr></thead>
+            <thead><tr><th>Komponen biaya</th><th>Nominal (Rp, angka tanpa titik)</th></tr></thead>
             <tbody>
                 @for ($i = 0; $i < $rows; $i++)
                     <tr>
                         <td><input name="items[{{ $i }}][component_name]" maxlength="100" value="{{ old('items.'.$i.'.component_name', $items[$i]['component_name'] ?? '') }}" @disabled(! $editable)></td>
-                        <td><input type="number" min="0" name="items[{{ $i }}][amount]" value="{{ old('items.'.$i.'.amount', $items[$i]['amount'] ?? '') }}" @disabled(! $editable)></td>
+                        <td><input type="number" min="0" step="1" name="items[{{ $i }}][amount]" value="{{ old('items.'.$i.'.amount', $items[$i]['amount'] ?? '') }}" @disabled(! $editable)></td>
                     </tr>
                 @endfor
             </tbody>

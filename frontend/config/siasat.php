@@ -68,8 +68,8 @@ return [
                 'code' => $required('Kode'), 'name' => $required('Nama program studi'),
                 'degree_level' => $required('Jenjang', 'select', ['options' => ['D3' => 'D3', 'D4' => 'D4', 'S1' => 'S1', 'S2' => 'S2', 'S3' => 'S3']]),
                 'required_credits' => $required('Total SKS untuk lulus', 'number'),
-                'registration_fee' => $required('Biaya SPP/BPP registrasi (Rp)', 'number'),
-                'fee_per_credit' => $required('Biaya per SKS (Rp)', 'number'),
+                'registration_fee' => $required('Biaya SPP/BPP registrasi (Rp, angka tanpa titik)', 'number'),
+                'fee_per_credit' => $required('Biaya per SKS (Rp, angka tanpa titik)', 'number'),
             ],
         ],
         'courses' => [

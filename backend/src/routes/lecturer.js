@@ -299,9 +299,10 @@ router.put('/classes/:id/grades', async (req, res) => {
     if (cleared.length) keptOld = (await trx('grades').whereIn('enrollment_id', cleared)).length;
     for (const [key, value] of entries) {
       const enrollmentId = Number(key);
-      const score = Math.round(Number(value) * 100) / 100;
+      const raw = Number(value);
+      const score = Math.round(raw * 100) / 100;
       if (!valid.has(enrollmentId)) fail(422, 'Peserta tidak terdaftar disetujui di kelas ini');
-      if (!Number.isFinite(score) || score < 0 || score > 100) fail(422, 'Nilai angka harus antara 0 dan 100');
+      if (!Number.isFinite(raw) || raw < 0 || raw > 100) fail(422, 'Nilai angka harus antara 0 dan 100');
       const scale = scales.find((s) => score >= s.min_score);
       if (!scale) fail(409, 'Skala nilai belum lengkap, hubungi Admin');
       const data = {

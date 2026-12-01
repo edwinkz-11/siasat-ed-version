@@ -35,6 +35,8 @@
         <label>Pertemuan ke <input type="number" name="meeting_number" min="1" max="32" value="{{ old('meeting_number', count($data['meetings']) + 1) }}" required></label>
         <label>Tanggal <input type="date" name="meeting_date" value="{{ old('meeting_date') }}" required></label>
         <label class="grow">Materi <input name="topic" maxlength="200" value="{{ old('topic') }}" required></label>
+        <label class="grow">Link materi <input type="url" name="material_url" maxlength="500" value="{{ old('material_url') }}" placeholder="https://"></label>
+        <label class="grow">Link meet <input type="url" name="meet_url" maxlength="500" value="{{ old('meet_url') }}" placeholder="https://"></label>
         <button class="btn btn-primary">Tambah pertemuan</button>
     </form>
 
@@ -68,6 +70,7 @@
         @forelse ($data['files'] as $f)
             <div class="split">
                 <a href="{{ route('lecturer.file', $f['id']) }}">{{ $f['file_name'] }}</a>
+                @if ($f['is_rps'])<span class="badge ok">RPS</span>@endif
                 <form method="post" action="{{ route('lecturer.files.destroy', $f['id']) }}" onsubmit="return confirm('Hapus berkas ini')">
                     @csrf
                     @method('DELETE')
@@ -80,6 +83,7 @@
         <form method="post" action="{{ route('lecturer.files.store', $id) }}" enctype="multipart/form-data" class="toolbar">
             @csrf
             <label class="grow">Berkas (PDF, Office, ZIP, gambar, TXT) <input type="file" name="file" required></label>
+            <label><input type="checkbox" name="is_rps" value="1"> Ini file RPS</label>
             <button class="btn btn-primary">Unggah</button>
         </form>
     </div>

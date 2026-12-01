@@ -52,7 +52,7 @@ test('fakultas', (t) => exercise(t, 'faculties', {
 }));
 
 test('program studi', async (t) => exercise(t, 'study-programs', {
-  valid: async () => ({ faculty_id: await idOf('faculties'), code: '699', name: 'Prodi Uji', degree_level: 'S1', required_credits: 144, registration_fee: 1000000, fee_per_credit: 100000 }),
+  valid: async () => ({ faculty_id: await idOf('faculties'), code: '699', name: 'Prodi Uji', degree_level: 'S1', required_credits: 144, registration_fee: 1000000, bpp_fee: 500000, fee_per_credit: 100000 }),
   update: { name: 'Prodi Uji Baru' }, wrong: { degree_level: 'S9' }, remove: true,
 }));
 

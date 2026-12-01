@@ -67,7 +67,7 @@ Tambahan setelah tahap QA: tabel `report_documents` (arsip nomor dokumen rekap),
 Bagian ini **bukan ketentuan resmi universitas**. Cek ke dosen pengampu sebelum dianggap final.
 
 - Beban SKS memakai rata-rata IPS semester terakhir dan IPK: 3,00 ke atas dapat 24 sks, 2,50 dapat 21, 2,00 dapat 18, 1,50 dapat 15, di bawahnya 12. Mahasiswa tanpa nilai mendapat 20. Ubah di `backend/src/services/academic.js`.
-- Tarif contoh: SPP/BPP Rp2.500.000, layanan kemahasiswaan Rp150.000, Rp225.000 per SKS. Semuanya angka karangan untuk demo.
+- Tarif contoh: SPP Rp1.500.000, BPP Rp1.000.000, layanan kemahasiswaan Rp150.000, Rp225.000 per SKS. Semuanya angka karangan untuk demo.
 - Pembayaran VA harus penuh (AS-06) dan VA berlaku 24 jam.
 - Tagihan pelunasan yang sudah lunas tidak diubah. Menambah SKS setelah itu ditolak, dan pembatalan mata kuliah tidak mengembalikan uang.
 - Semester ke dihitung dari jumlah registrasi ulang yang selesai ditambah satu.

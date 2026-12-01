@@ -81,7 +81,7 @@ async function syncTuitionInvoice(trx, student, periodId) {
 const expireVirtualAccounts = (conn = db) =>
   conn('virtual_accounts').where({ status: 'ACTIVE' }).where('expired_at', '<', new Date()).update({ status: 'EXPIRED' });
 
-async function requestVirtualAccount(studentId, invoiceId) {
+async function requestVirtualAccount(studentId, invoiceId, bank = null) {
   await expireVirtualAccounts();
   return transaction(async (trx) => {
     const invoice = await trx('invoices').where({ id: invoiceId, student_id: studentId }).forUpdate().first();
@@ -89,13 +89,14 @@ async function requestVirtualAccount(studentId, invoiceId) {
     if (invoice.status !== 'UNPAID') fail(409, 'Tagihan ini tidak perlu dibayar');
     if (invoice.total_amount <= 0) fail(409, 'Nominal tagihan masih kosong');
     const active = await trx('virtual_accounts').where({ invoice_id: invoice.id, status: 'ACTIVE' }).first();
-    if (active) return active;
+    if (active && (!bank || active.bank === bank)) return active;
+    if (active) await cancelActiveVa(trx, invoice.id); // ganti bank berarti nomor VA baru
     let number;
     do {
       number = `8808${String(crypto.randomInt(0, 1e12)).padStart(12, '0')}`;
     } while (await trx('virtual_accounts').where({ va_number: number }).first());
     const id = await insert(trx, 'virtual_accounts', {
-      invoice_id: invoice.id, va_number: number, amount: invoice.total_amount,
+      invoice_id: invoice.id, va_number: number, bank, amount: invoice.total_amount,
       expired_at: addHours(new Date(), config.vaValidHours), status: 'ACTIVE', created_at: new Date(),
     });
     return trx('virtual_accounts').where({ id }).first();

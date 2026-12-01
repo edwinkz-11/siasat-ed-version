@@ -95,7 +95,7 @@ crud('study-programs', {
   rules: {
     faculty_id: int(1, 2147483647, 'Fakultas'), code: code(10), name: code(100, 'Nama'),
     degree_level: { required: true, in: ['D3', 'D4', 'S1', 'S2', 'S3'], label: 'Jenjang' },
-    required_credits: int(1, 300, 'SKS lulus'), registration_fee: money('Biaya registrasi', 100000000), fee_per_credit: money('Biaya per SKS', 10000000),
+    required_credits: int(1, 300, 'SKS lulus'), registration_fee: money('Biaya SPP', 100000000), bpp_fee: money('Biaya BPP', 100000000), fee_per_credit: money('Biaya per SKS', 10000000),
   },
 });
 crud('courses', {

@@ -45,6 +45,7 @@ router.get('/home', async (req, res) => {
     gpa: summary.gpa,
     advisor: profile.advisor,
     administration: {
+      bank_options: config.banks, holder_relation_options: HOLDER_RELATIONS,
       birth_place: row.birth_place || null,
       birth_date: row.birth_date || null,
       family_card_number_masked: mask(decrypt(row.family_card_number)),
@@ -59,20 +60,24 @@ router.get('/home', async (req, res) => {
   });
 });
 
+// Huruf (termasuk beraksen), spasi, titik, koma, apostrof, dan tanda hubung
+const NAME_ONLY = /^[\p{L}][\p{L} .,'-]*$/u;
+const HOLDER_RELATIONS = ['Pribadi', 'Orang tua', 'Wali', 'Saudara', 'Lainnya'];
+
 // UC15: kolom sensitif dikosongkan berarti tidak diubah
 router.put('/administration', async (req, res) => {
   const digits16 = { pattern: /^\d{16}$/, message: 'NIK dan No KK harus 16 digit angka' };
   const data = validate(req.body, {
-    birth_place: { max: 50, label: 'Tempat lahir' },
+    birth_place: { max: 50, pattern: NAME_ONLY, message: 'Tempat lahir hanya berisi huruf (nama kota), tanpa angka atau tanggal', label: 'Tempat lahir' },
     birth_date: { type: 'date', label: 'Tanggal lahir' },
     family_card_number: { ...digits16, label: 'Nomor Kartu Keluarga' },
     national_id_number: { ...digits16, label: 'NIK' },
     phone_number: { max: 20, pattern: /^\+?\d{8,19}$/, message: 'Nomor handphone tidak valid', label: 'Nomor handphone' },
     contact_email: { type: 'email', max: 100, label: 'Email' },
-    bank_account_number: { pattern: /^\d{5,30}$/, message: 'Nomor rekening harus angka (5 sampai 30 digit)', label: 'Nomor rekening' },
-    bank_name: { max: 50, label: 'Bank' },
-    bank_account_holder: { max: 100, label: 'Atas nama rekening' },
-    holder_relationship: { max: 50, label: 'Hubungan pemilik rekening' },
+    bank_account_number: { pattern: /^\d{8,20}$/, message: 'Nomor rekening harus angka (8 sampai 20 digit)', label: 'Nomor rekening' },
+    bank_name: { in: config.banks, label: 'Bank' },
+    bank_account_holder: { max: 100, pattern: NAME_ONLY, message: 'Atas nama rekening hanya berisi huruf', label: 'Atas nama rekening' },
+    holder_relationship: { in: HOLDER_RELATIONS, label: 'Hubungan pemilik rekening' },
   }, { partial: true }); // kolom yang tidak dikirim tidak boleh terhapus
   if (data.birth_date && data.birth_date >= localDate()) fail(422, 'Tanggal lahir harus sebelum hari ini');
   const { family_card_number, national_id_number, bank_account_number, ...plain } = data;
@@ -149,7 +154,8 @@ router.post('/reregistration', async (req, res) => {
       await billing.createInvoice(trx, {
         studentId: student.id, periodId: period.id, type: 'REGISTRATION',
         items: [
-          { component_name: 'SPP / BPP', amount: program.registration_fee },
+          { component_name: 'SPP', amount: program.registration_fee },
+          { component_name: 'BPP', amount: program.bpp_fee },
           { component_name: 'Layanan kemahasiswaan', amount: config.studentServiceFee },
         ],
       });
@@ -162,11 +168,12 @@ router.post('/reregistration', async (req, res) => {
 router.get('/invoices', async (req, res) => {
   await billing.expireVirtualAccounts();
   const invoices = await billing.invoiceDetails(billing.invoiceQuery().where('i.student_id', req.student.id));
-  res.json({ invoices, simulator: config.bankSimulator });
+  res.json({ invoices, banks: config.banks, simulator: config.bankSimulator });
 });
 
 router.post('/invoices/:id/virtual-account', async (req, res) => {
-  const va = await billing.requestVirtualAccount(req.student.id, toId(req.params.id));
+  const { bank } = validate(req.body, { bank: { in: config.banks, label: 'Bank' } });
+  const va = await billing.requestVirtualAccount(req.student.id, toId(req.params.id), bank);
   res.status(201).json({ message: `Nomor VA ${va.va_number} siap dibayar`, virtual_account: va });
 });
 

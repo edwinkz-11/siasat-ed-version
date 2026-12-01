@@ -14,6 +14,13 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diubah (tagihan dan data administrasi)
+- Halaman Tagihan mahasiswa menjadi satu tabel: SPP, BPP, dan Layanan kemahasiswaan dengan kolom Total tagihan, Terbayar, dan Harus dibayar.
+- Tagihan belum lunas menampilkan lima bank (BRI, BCA, BNI, Mandiri, Bank Jateng). Tagihan lunas hanya menampilkan tabel.
+- Biaya BPP dipisah dari SPP (kolom baru `bpp_fee`), dan nomor VA mencatat banknya. Migrasi `20261202000500` memecah tagihan lama.
+- Halaman Home tidak lagi menampilkan kartu IPK, SKS ditempuh, dan beban SKS.
+- Data administrasi: tempat lahir dan atas nama rekening hanya huruf, bank dan hubungan pemilik rekening berupa pilihan, nomor rekening 8 sampai 20 digit.
+
 ### Diperbaiki (pengujian angka)
 - Nominal rupiah wajib angka bulat. Isian seperti `1.000` atau `1000.5` ditolak.
 - Isian angka bulat menolak `true`, heksadesimal, dan notasi `1e3`.

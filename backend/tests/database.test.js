@@ -65,5 +65,5 @@ test('migrasi bisa di-rollback penuh lalu dijalankan ulang', async () => {
   await db.migrate.rollback(undefined, true);
   const [batch, files] = await db.migrate.latest();
   assert.strictEqual(batch, 1);
-  assert.strictEqual(files.length, 6);
+  assert.strictEqual(files.length, 7);
 });

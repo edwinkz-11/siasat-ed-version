@@ -103,9 +103,9 @@ class StudentController extends Controller
         return $this->page('student.invoices', ['data' => $this->api->get('student/invoices')]);
     }
 
-    public function requestVa($id)
+    public function requestVa(Request $request, $id)
     {
-        return $this->done($this->api->post("student/invoices/$id/virtual-account"));
+        return $this->done($this->api->post("student/invoices/$id/virtual-account", ['bank' => $request->input('bank')]));
     }
 
     public function simulate($id)

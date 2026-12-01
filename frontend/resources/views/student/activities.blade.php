@@ -2,6 +2,7 @@
 @use('App\Support\Fmt')
 @section('title', 'Kredit Keaktifan Mahasiswa')
 @section('content')
+    @include('student.kkm.tabs')
     <div class="table-wrap">
         <table>
             <thead><tr><th>Kategori</th><th>Waktu</th><th>Kegiatan</th><th class="num">Poin</th></tr></thead>

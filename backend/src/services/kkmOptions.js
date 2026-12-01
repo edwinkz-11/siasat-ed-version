@@ -1,0 +1,29 @@
+/**
+ * Pilihan pada form Pengajuan Poin KKM. Silakan sesuaikan dengan pedoman KKM yang resmi.
+ * Posisi bertanda CONTOH belum diambil dari SIASAT asli.
+ */
+const CONTOH = ['KETUA', 'ANGGOTA', 'PESERTA'];
+const OMB = 'ORIENTASI MAHASISWA BARU';
+const LAIN = 'KEGIATAN LAIN DILUAR RUMPUN ORIENTASI MAHASISWA BARU, KETRAMPILAN PROFESIONAL, KETRAMPILAN BERSIFAT KEMANUSIAAN, DAN KETRAMPILAN PENUNJANG';
+
+const tree = {
+  [OMB]: { [OMB]: [OMB] },
+  'KETERAMPILAN PROFESIONAL': {
+    'KEGIATAN ILMIAH (SEMINAR, WORKSHOP, KONFERENSI, LOKAKARYA, DISKUSI)': ['PESERTA'],
+  },
+  'KETERAMPILAN BERSIFAT KEMANUSIAAN': {
+    KEPEMIMPINAN: ['LATIHAN DASAR KEPEMIMPINAN MAHASISWA'],
+    'KETERLIBATAN DALAM ORGANISASI KEMAHASISWAAN': CONTOH,
+    'KBM/PUSAT STUDI ( dinilai pada keorganisasian, bukan pengutusan )': ['SEKRETARIS/BENDAHARA/KABID ( SETARANYA )'],
+    KEPANITIAAN: ['SC ( KOLEKTIF )', 'ANGGOTA', 'SEKRETARIS/BENDAHARA/KA.SIE/KOORDINATOR', 'KETUA', 'SATGAS/BADAN KERJA/PANITIA AD HOC ( KOLEKTIF )'],
+    'BAKAT DAN MINAT ( meliputi : Olah Raga, Seni, Budaya/Bahasa, Lingkungan, Teknologi Informatika, dll )': CONTOH,
+    'KONSER/PAMERAN DI LUAR BIDANG KEILMUAN': CONTOH,
+    'PENGABDIAN KEPADA MASYARAKAT DI LUAR BIDANG KEILMUAN': CONTOH,
+  },
+  'KETERAMPILAN PENUNJANG': { [LAIN]: ['KEGIATAN LAIN DI LUAR RUMPUN ORIENTASI MAHASISWA BARU'] },
+  'PENGEMBANGAN KARIR': { 'PENGEMBANGAN KARIR': ['PESERTA'] },
+};
+
+const levels = ['Fakultas', 'Intern Kampus', 'Universitas', 'Lokal (Kabupaten/Kota)', 'Regional (Propinsi)', 'Nasional', 'Internasional'];
+
+module.exports = { tree, levels };

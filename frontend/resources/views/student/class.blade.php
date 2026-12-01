@@ -2,7 +2,7 @@
 @use('App\Support\Fmt')
 @section('title', 'Presensi')
 @section('content')
-    <p><a class="btn btn-small" href="{{ route('student.schedule') }}">&larr; Kembali ke jadwal</a></p>
+    <p><a class="btn btn-small" href="{{ route('student.schedule') }}">Kembali ke jadwal</a></p>
     <div class="card class-head">
         <div class="class-head-title">
             <h2>{{ $data['class']['name'] }}</h2>

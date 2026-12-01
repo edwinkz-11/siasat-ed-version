@@ -19,7 +19,7 @@
             <li><strong>Hasil Studi</strong>: KHS dan IPS per semester.</li>
             <li><strong>Transkrip Nilai</strong>: seluruh nilai terbaik dan IPK.</li>
             <li><strong>Keaktifan Mahasiswa</strong>: riwayat kegiatan dan total poin.</li>
-            <li><strong>Ganti Password</strong>: setelah diganti, Anda perlu login ulang.</li>
+            <li><strong>Ganti Kata Sandi</strong>: setelah diganti, Anda perlu login ulang.</li>
         </ul>
     </div>
 @endsection

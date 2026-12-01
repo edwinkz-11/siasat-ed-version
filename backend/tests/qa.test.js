@@ -1,7 +1,6 @@
 /** Hasil audit SQA: email, kata sandi, isi berkas, pengajuan kembar, dan pembayaran ganda. */
 const { test, assert, api, setup, expect, db, config } = require('./helper');
 const fs = require('fs');
-const path = require('path');
 
 setup(['admin', '672025001', '672025004']);
 

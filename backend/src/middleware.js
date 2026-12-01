@@ -11,11 +11,11 @@ async function authenticate(req, res, next) {
   try {
     payload = jwt.verify(header.replace(/^Bearer /, ''), config.jwtSecret, { algorithms: ['HS256'] });
   } catch {
-    fail(401, 'Sesi tidak valid, silakan login kembali');
+    fail(401, 'Sesi tidak valid, login ulang');
   }
   const account = await db('accounts').where({ id: payload.sub }).first();
   if (!account || !account.is_active || account.token_version !== payload.ver) {
-    fail(401, 'Sesi sudah berakhir, silakan login kembali');
+    fail(401, 'Sesi berakhir, login ulang');
   }
   req.account = account;
   next();
@@ -81,7 +81,7 @@ function errorHandler(err, req, res, next) {
     console.error(`[DB] ${req.method} ${req.path}: ${code || err.name} ${String(err.message).split('\n')[0].slice(0, 150)}`);
     return res.status(503).json({ message: 'Database sedang tidak tersedia. Coba lagi beberapa saat.' });
   }
-  if (BUSY_CODES.includes(code)) return res.status(409).json({ message: 'Data sedang diproses pengguna lain, silakan ulangi' });
+  if (BUSY_CODES.includes(code)) return res.status(409).json({ message: 'Data sedang diproses pengguna lain, coba lagi' });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Format JSON tidak valid' });
   if (err.type === 'entity.too.large') return res.status(413).json({ message: 'Data yang dikirim terlalu besar' });
   if (INVALID_VALUE_CODES.includes(code)) return res.status(422).json({ message: 'Ada nilai yang tidak valid atau di luar batas' });

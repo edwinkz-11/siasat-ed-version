@@ -1,8 +1,8 @@
 /**
- * Pilihan pada form Pengajuan Poin KKM. Disalin dari form di SIASAT (rekaman layar):
- * Jenis Kegiatan, lalu Kegiatan, lalu Posisi. Penulisan huruf dan tanda baca sengaja dibiarkan seperti aslinya.
+ * Pilihan form Pengajuan Poin KKM: Jenis Kegiatan, Kegiatan, lalu Posisi, mengikuti form SIASAT asli.
+ * Penulisan huruf dan tanda baca sengaja dibiarkan seperti aslinya.
  *
- * BELUM TERLIHAT di rekaman (daftar Posisi tidak sempat dibuka), jadi isinya perkiraan dan perlu dicek:
+ * Empat posisi berikut belum dicocokkan dengan sumber aslinya dan perlu dicek:
  *  - KETERAMPILAN PROFESIONAL > PROGRAM PENELITIAN MAHASISWA
  *  - KETERAMPILAN PROFESIONAL > PUBLIKASI
  *  - KETERAMPILAN PROFESIONAL > KONSER / PAMERAN SESUAI BIDANG KEILMUAN

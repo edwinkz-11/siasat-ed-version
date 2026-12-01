@@ -21,7 +21,7 @@ class AdminController extends Controller
         return [$rows, ['page' => $page, 'last' => $total === null ? 1 : max((int) ceil($total / 50), 1), 'total' => $total, 'query' => $filters]];
     }
 
-    // ===== CRUD seragam, diatur lewat config/siasat.php =====
+    // CRUD seragam, diatur lewat config/siasat.php
 
     private function resource(Request $request): array
     {
@@ -121,7 +121,7 @@ class AdminController extends Controller
         return view('admin.administration', ['data' => $this->api->get("admin/administrations/$id")]);
     }
 
-    // ===== Kelas dan jadwal =====
+    // Kelas dan jadwal
 
     public function classes(Request $request)
     {
@@ -175,7 +175,7 @@ class AdminController extends Controller
         return $this->done($this->api->delete("admin/schedules/$id"));
     }
 
-    // ===== Tagihan =====
+    // Tagihan
 
     public function invoices(Request $request)
     {
@@ -224,7 +224,7 @@ class AdminController extends Controller
         return $this->done($this->api->post("admin/invoices/$id/cancel"));
     }
 
-    // ===== Keaktifan =====
+    // Keaktifan
 
     public function activities(Request $request)
     {

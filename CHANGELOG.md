@@ -14,6 +14,12 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diubah (perapian)
+- Route admin dan mahasiswa dipecah menjadi modul per bidang di `backend/src/routes/admin/` dan `backend/src/routes/student/`. URL API tidak berubah.
+- Teks tampilan dan pesan dirapikan agar singkat dan seragam (istilah "kata sandi" dipakai di semua halaman).
+- Skrip form KKM dipindah dari Blade ke `frontend/public/js/kkm-form.js`.
+- README ditulis ulang. Berkas skema SQL di `docs/` dibuat ulang dari migrasi terbaru.
+
 ### Diperbaiki (audit SQA)
 - Email dengan titik ganda, tanda kurung sudut, atau domain tidak lengkap ditolak.
 - Kata sandi hanya spasi, tanpa huruf atau angka, atau yang terlalu umum ditolak saat membuat akun, mengganti, dan mereset.

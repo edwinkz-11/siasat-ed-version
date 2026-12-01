@@ -1,6 +1,5 @@
 const router = require('express').Router();
 const { db } = require('../db');
-const config = require('../config');
 const { validate } = require('../utils/validate');
 const { fail } = require('../utils/http');
 const { rupiah, dateId } = require('../utils/format');

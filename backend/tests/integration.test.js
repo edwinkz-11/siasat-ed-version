@@ -6,7 +6,9 @@ const path = require('path');
 
 const root = path.join(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const PREFIX = { auth: 'auth', bank: 'bank', student: 'student', lecturer: 'lecturer', admin: 'admin', reports: 'reports', kkm: 'student/activity-submissions', kkmAdmin: 'admin/activity-submissions' };
+const PREFIX = { auth: 'auth', bank: 'bank', lecturer: 'lecturer', reports: 'reports', kkm: 'student/activity-submissions', kkmAdmin: 'admin/activity-submissions' };
+for (const file of ['home', 'registration', 'billing', 'studies', 'classes', 'activities']) PREFIX[`student/${file}`] = 'student';
+for (const file of ['dashboard', 'master', 'people', 'classes', 'invoices', 'activities']) PREFIX[`admin/${file}`] = 'admin';
 
 const routes = [];
 for (const [file, prefix] of Object.entries(PREFIX)) {

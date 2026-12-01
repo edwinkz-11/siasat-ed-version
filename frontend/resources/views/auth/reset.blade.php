@@ -15,7 +15,7 @@
             <label>Kata sandi baru (min. 8 karakter)
                 <input type="password" name="password" required minlength="8" autocomplete="new-password">
             </label>
-            <label>Konfirmasi
+            <label>Konfirmasi kata sandi
                 <input type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
             </label>
             <button class="btn btn-primary">Simpan</button>

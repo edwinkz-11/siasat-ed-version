@@ -3,7 +3,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict hiCgcujbkcNTBTKO3D3TymbSkO3c86jAHjc25bQNgY2pylip0VotnuMgDG0q7wr
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -1067,6 +1066,7 @@ CREATE TABLE public.study_programs (
     required_credits smallint DEFAULT '144'::smallint NOT NULL,
     registration_fee numeric(12,2) DEFAULT '0'::numeric NOT NULL,
     fee_per_credit numeric(12,2) DEFAULT '0'::numeric NOT NULL,
+    bpp_fee numeric(12,2) DEFAULT '0'::numeric NOT NULL,
     CONSTRAINT chk_programs_values CHECK (((required_credits > 0) AND (registration_fee >= (0)::numeric) AND (fee_per_credit >= (0)::numeric))),
     CONSTRAINT study_programs_degree_level_check CHECK ((degree_level = ANY (ARRAY['D3'::text, 'D4'::text, 'S1'::text, 'S2'::text, 'S3'::text])))
 );
@@ -1104,6 +1104,7 @@ CREATE TABLE public.virtual_accounts (
     expired_at timestamp with time zone NOT NULL,
     status text DEFAULT 'ACTIVE'::text NOT NULL,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    bank character varying(30),
     CONSTRAINT chk_va_amount CHECK ((amount > (0)::numeric)),
     CONSTRAINT virtual_accounts_status_check CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'EXPIRED'::text, 'PAID'::text, 'CANCELLED'::text])))
 );
@@ -2352,64 +2353,4 @@ ALTER TABLE ONLY public.virtual_accounts
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hiCgcujbkcNTBTKO3D3TymbSkO3c86jAHjc25bQNgY2pylip0VotnuMgDG0q7wr
-
---
--- PostgreSQL database dump
---
-
-\restrict e0zWf2QjxVv95bSxelUAEAkxfARmrzMZJcRQYQ9Db3reMt3i4fe8YoA7d73pUSh
-
--- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
--- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
---
--- Data for Name: knex_migrations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-INSERT INTO public.knex_migrations VALUES (1, '20261201000000_init_schema.js', 1, '2026-12-01 18:34:42.051+00');
-INSERT INTO public.knex_migrations VALUES (2, '20261202000000_integrity.js', 1, '2026-12-01 18:34:42.086+00');
-INSERT INTO public.knex_migrations VALUES (3, '20261202000100_report_documents.js', 1, '2026-12-01 18:34:42.09+00');
-INSERT INTO public.knex_migrations VALUES (4, '20261202000200_schedule_materials.js', 1, '2026-12-01 18:34:42.095+00');
-INSERT INTO public.knex_migrations VALUES (5, '20261202000300_activity_submissions.js', 1, '2026-12-01 18:34:42.098+00');
-INSERT INTO public.knex_migrations VALUES (6, '20261202000400_submission_review.js', 1, '2026-12-01 18:34:42.1+00');
-
-
---
--- Data for Name: knex_migrations_lock; Type: TABLE DATA; Schema: public; Owner: -
---
-
-INSERT INTO public.knex_migrations_lock VALUES (1, 0);
-
-
---
--- Name: knex_migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.knex_migrations_id_seq', 6, true);
-
-
---
--- Name: knex_migrations_lock_index_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
-SELECT pg_catalog.setval('public.knex_migrations_lock_index_seq', 1, true);
-
-
---
--- PostgreSQL database dump complete
---
-
-\unrestrict e0zWf2QjxVv95bSxelUAEAkxfARmrzMZJcRQYQ9Db3reMt3i4fe8YoA7d73pUSh
 

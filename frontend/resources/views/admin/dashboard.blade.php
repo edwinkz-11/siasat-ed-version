@@ -103,7 +103,7 @@
                 @empty
                 @endforelse
                 @forelse ($data['recent_submissions'] as $s)
-                    <li><span class="feed-icon feed-kkm" aria-hidden="true">★</span><span><strong>{{ $s['name'] }}</strong> mengajukan KKM "{{ $s['activity_name'] }}"<small>{{ Fmt::label($s['status']) }} · {{ Fmt::dateTime($s['created_at']) }}</small></span></li>
+                    <li><span class="feed-icon feed-kkm" aria-hidden="true"><svg class="icon"><use href="{{ asset('images/icons.svg') }}#star"></use></svg></span><span><strong>{{ $s['name'] }}</strong> mengajukan KKM "{{ $s['activity_name'] }}"<small>{{ Fmt::label($s['status']) }} · {{ Fmt::dateTime($s['created_at']) }}</small></span></li>
                 @empty
                 @endforelse
                 @if (! count($data['recent_payments']) && ! count($data['recent_submissions']))

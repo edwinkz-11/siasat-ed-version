@@ -77,7 +77,7 @@ router.post('/reset-password', resetLimit, async (req, res) => {
     email: { required: true, type: 'email', label: 'Email' },
     token: { required: true, max: 200, label: 'Token' },
     password: { ...passwordRule, label: 'Kata sandi baru' },
-    password_confirmation: { ...passwordRule, label: 'Konfirmasi' },
+    password_confirmation: { ...passwordRule, label: 'Konfirmasi kata sandi' },
   });
   if (data.password !== data.password_confirmation) fail(422, 'Konfirmasi kata sandi tidak sama');
   const hash = await bcrypt.hash(data.password, 10);
@@ -93,15 +93,15 @@ router.post('/reset-password', resetLimit, async (req, res) => {
     await trx('password_reset_tokens').where({ account_id: account.id, used_at: null }).update({ used_at: new Date() });
     await trx('accounts').where({ id: account.id }).update({ password_hash: hash, token_version: account.token_version + 1 });
   });
-  res.json({ message: 'Kata sandi berhasil diubah, silakan login' });
+  res.json({ message: 'Kata sandi berhasil diubah, login dengan kata sandi baru' });
 });
 
 // FR-08
 router.post('/change-password', authenticate, changeLimit, async (req, res) => {
   const data = validate(req.body, {
-    current_password: { required: true, raw: true, max: 72, label: 'Password lama' },
-    password: { ...passwordRule, label: 'Password baru' },
-    password_confirmation: { ...passwordRule, label: 'Konfirmasi' },
+    current_password: { required: true, raw: true, max: 72, label: 'Kata sandi lama' },
+    password: { ...passwordRule, label: 'Kata sandi baru' },
+    password_confirmation: { ...passwordRule, label: 'Konfirmasi kata sandi' },
   });
   if (!(await bcrypt.compare(data.current_password, req.account.password_hash))) fail(422, 'Password lama salah');
   if (data.password !== data.password_confirmation) fail(422, 'Konfirmasi password tidak sama');
@@ -109,7 +109,7 @@ router.post('/change-password', authenticate, changeLimit, async (req, res) => {
     password_hash: await bcrypt.hash(data.password, 10),
     token_version: req.account.token_version + 1,
   });
-  res.json({ message: 'Password diganti. Silakan login kembali.' });
+  res.json({ message: 'Kata sandi berhasil diubah, login ulang' });
 });
 
 module.exports = router;

@@ -2,7 +2,7 @@
 @section('title', 'Input Pengajuan Poin Keaktifan Mahasiswa')
 @section('content')
     @include('student.kkm.tabs')
-    <form method="post" action="{{ route('student.activities.store') }}" enctype="multipart/form-data" class="card form-grid" id="kkm-form">
+    <form method="post" action="{{ route('student.activities.store') }}" enctype="multipart/form-data" class="card form-grid" id="kkm-form" data-kkm-tree="{{ json_encode($options['tree']) }}">
         @csrf
         <label for="activity_type">Jenis Kegiatan</label>
         <select id="activity_type" name="activity_type" data-old="{{ old('activity_type') }}" required></select>
@@ -36,26 +36,5 @@
         </div>
     </form>
 
-    <script>
-        (function () {
-            var tree = {!! json_encode($options['tree'], JSON_HEX_TAG | JSON_HEX_AMP) !!};
-            var type = document.getElementById('activity_type');
-            var group = document.getElementById('activity_group');
-            var position = document.getElementById('position');
-
-            function fill(select, items) {
-                var old = select.dataset.old;
-                select.length = 0;
-                select.add(new Option('--- Silakan pilih ---', ''));
-                items.forEach(function (item) { select.add(new Option(item, item, false, item === old)); });
-            }
-            function groups() { fill(group, Object.keys(tree[type.value] || {})); positions(); }
-            function positions() { fill(position, (tree[type.value] || {})[group.value] || []); }
-
-            fill(type, Object.keys(tree));
-            groups();
-            type.addEventListener('change', groups);
-            group.addEventListener('change', positions);
-        })();
-    </script>
+    <script src="{{ asset('js/kkm-form.js') }}" defer></script>
 @endsection

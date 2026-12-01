@@ -1,7 +1,7 @@
 /** Regresi temuan logika dan kestabilan. */
 const fs = require('fs');
 const path = require('path');
-const { test, assert, api, login, setup, expect, db, config } = require('./helper');
+const { test, assert, api, setup, expect, db, config } = require('./helper');
 
 setup(['admin', 'dosen1', '672025001']);
 

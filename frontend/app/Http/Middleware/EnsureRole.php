@@ -11,7 +11,7 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string $role = 'ANY')
     {
         if (! session('token')) {
-            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+            return redirect()->route('login')->with('error', 'Login terlebih dahulu.');
         }
 
         abort_if($role !== 'ANY' && session('account.role') !== $role, 403, 'Anda tidak memiliki akses ke halaman ini.');

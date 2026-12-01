@@ -1,5 +1,6 @@
 /**
- * Data contoh kelas semester berjalan. Semua nama dan NIM FIKTIF. Aman dijalankan berulang.
+ * Data contoh kelas semester berjalan dengan tiga akun login: admin, dosen1, 672025002 (Bella).
+ * Akun lain DINONAKTIFKAN (tidak dihapus). Semua peserta tambahan FIKTIF. Aman dijalankan berulang.
  * Jalankan dari folder backend:  node scripts/isi-kelas.js
  */
 const crypto = require('crypto');
@@ -10,7 +11,10 @@ const academic = require('../src/services/academic');
 const billing = require('../src/services/billing');
 const { localDate } = require('../src/utils/time');
 
-const LOGIN_NIM = '672025001'; // akun mahasiswa yang dipakai login
+// Hanya tiga akun ini yang bisa login
+const ADMIN = 'admin';
+const LECTURER = 'dosen1';
+const STUDENT = '672025002';
 
 // 39 peserta fiktif. Awalan NIM 672099 sengaja dibuat agar tidak sama dengan NIM sungguhan.
 const MEMBERS = Array.from({ length: 39 }, (_, i) => {
@@ -36,23 +40,27 @@ async function anonymize(trx) {
   return targets.length;
 }
 
-// kode, kelas, nama, sks, hari (1=Senin), mulai, selesai, ruang, dosen (fiktif), akun dosen pengelola
+// kode, kelas, nama, sks, hari (1=Senin), mulai, selesai, ruang, nama dosen (fiktif, tanpa login)
 const CLASSES = [
-  ['TC025', 'D', 'AST Riset Operasi', 1, 5, '15:00', '17:00', 'FTI308', 'Hendra Wijaya, M.Kom.', 'dosen1'],
-  ['TC367', 'A', 'Kapita Selekta Software Engineering', 3, 6, '08:00', '12:00', 'FTI451', 'Ratna Kusumawati, M.T.', 'dosen2'],
-  ['TC714', 'A', 'Software Quality Assurance', 3, 3, '13:00', '16:00', 'FTI464', 'Agus Setiabudi, M.Cs.', 'dosen1'],
-  ['TC715', 'B', 'Manajemen Proyek', 3, 1, '13:00', '16:00', 'FTI300', 'Lestari Puspita, M.Kom.', 'dosen2'],
-  ['TC719', 'B', 'Pemrograman Berorientasi Platform', 3, 2, '07:00', '10:00', 'FTI464', 'Doni Prasetya, M.T.', 'dosen1'],
-  ['TC733', 'G', 'Deep Learning', 3, 1, '10:00', '13:00', 'FTI333', 'Sari Anggraini, Ph.D.', 'dosen2'],
-  ['TC739', 'E', 'Riset Operasi', 3, 2, '13:00', '15:00', 'FTI329', 'Bambang Nugraha, M.Si.', 'dosen1'],
+  ['TC025', 'D', 'AST Riset Operasi', 1, 5, '15:00', '17:00', 'FTI308', 'Hendra Wijaya, M.Kom.'],
+  ['TC367', 'A', 'Kapita Selekta Software Engineering', 3, 6, '08:00', '12:00', 'FTI451', 'Ratna Kusumawati, M.T.'],
+  ['TC714', 'A', 'Software Quality Assurance', 3, 3, '13:00', '16:00', 'FTI464', 'Agus Setiabudi, M.Cs.'],
+  ['TC715', 'B', 'Manajemen Proyek', 3, 1, '13:00', '16:00', 'FTI300', 'Lestari Puspita, M.Kom.'],
+  ['TC719', 'B', 'Pemrograman Berorientasi Platform', 3, 2, '07:00', '10:00', 'FTI464', 'Doni Prasetya, M.T.'],
+  ['TC733', 'G', 'Deep Learning', 3, 1, '10:00', '13:00', 'FTI333', 'Sari Anggraini, Ph.D.'],
+  ['TC739', 'E', 'Riset Operasi', 3, 2, '13:00', '15:00', 'FTI329', 'Bambang Nugraha, M.Si.'],
 ];
 
 async function main() {
   if (config.isProduction) throw new Error('Tidak boleh dijalankan di production');
   const period = await academic.activePeriod();
   if (!period) throw new Error('Belum ada periode aktif');
-  const student = await db('students').where({ nim: LOGIN_NIM }).first();
-  if (!student) throw new Error(`Mahasiswa ${LOGIN_NIM} tidak ditemukan`);
+  const student = await db('students').where({ nim: STUDENT }).first();
+  if (!student) throw new Error(`Mahasiswa ${STUDENT} tidak ditemukan`);
+  const owner = await db('lecturers as l').join('accounts as a', 'a.id', 'l.account_id')
+    .where('a.username', LECTURER).first('l.id');
+  if (!owner) throw new Error(`Akun ${LECTURER} tidak ditemukan`);
+  if (!(await db('accounts').where({ username: ADMIN }).first())) throw new Error(`Akun ${ADMIN} tidak ditemukan`);
   // Sandi acak yang tidak disimpan, akun juga nonaktif: data ini tidak bisa dipakai login
   const locked = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
 
@@ -93,7 +101,7 @@ async function main() {
 
     const newClasses = [];
     for (let i = 0; i < CLASSES.length; i++) {
-      const [code, class_code, name, credits, day, start, end, roomCode, , manager] = CLASSES[i];
+      const [code, class_code, name, credits, day, start, end, roomCode] = CLASSES[i];
       const course_id = await ensure('courses', { code }, {
         name, study_program_id: student.study_program_id, credits, theory_credits: credits, practice_credits: 0, recommended_semester: 5,
       });
@@ -103,11 +111,10 @@ async function main() {
       if (!(await one('class_schedules', { class_id }))) {
         await insert(trx, 'class_schedules', { class_id, room_id, day_of_week: day, start_time: start, end_time: end });
       }
-      const owner = await trx('lecturers as l').join('accounts as a', 'a.id', 'l.account_id')
-        .where('a.username', manager).first('l.id');
-      if (!owner) throw new Error(`Akun ${manager} tidak ditemukan`);
       await ensure('class_lecturers', { class_id, lecturer_id: lecturers[i] }, { role: 'COORDINATOR' });
       await ensure('class_lecturers', { class_id, lecturer_id: owner.id }, { role: 'MEMBER' });
+      // Pengelola kelas hanya dosen1, dosen berakun lain dilepas
+      await trx('class_lecturers').where({ class_id }).whereNotIn('lecturer_id', [lecturers[i], owner.id]).delete();
 
       for (const student_id of [student.id, ...memberIds]) {
         await ensure('course_enrollments', { student_id, class_id }, {
@@ -121,15 +128,41 @@ async function main() {
       }
     }
 
-    // Mata kuliah contoh lama milik akun login disembunyikan dari semester berjalan
+    // Registrasi ulang periode aktif harus selesai agar semester dan beban SKS tampil
+    const where = { student_id: student.id, academic_period_id: period.id };
+    const registration = await one('reregistrations', where);
+    const done = { status: 'COMPLETED', max_credits: Math.max(registration?.max_credits || 0, 21), registered_at: registration?.registered_at || now };
+    if (!registration) await insert(trx, 'reregistrations', { ...where, ...done, semester_number: 3 });
+    else if (registration.status !== 'COMPLETED') await trx('reregistrations').where({ id: registration.id }).update(done);
+
+    // Bella hanya memegang 7 matakuliah di atas pada semester berjalan
     const old = await trx('course_enrollments as e').join('classes as k', 'k.id', 'e.class_id')
       .where({ 'e.student_id': student.id, 'k.academic_period_id': period.id })
       .whereNotIn('e.class_id', newClasses).whereIn('e.status', ['SUBMITTED', 'APPROVED']).select('e.id');
     if (old.length) await trx('course_enrollments').whereIn('id', old.map((r) => r.id)).update({ status: 'CANCELLED' });
-
+    await trx('course_enrollments').where({ student_id: student.id }).whereIn('class_id', newClasses)
+      .whereNot('status', 'APPROVED').update({ status: 'APPROVED', approved_at: now });
+    await trx('course_enrollments').where({ student_id: student.id }).whereIn('class_id', newClasses).update({ approved_by: owner.id });
     await billing.syncTuitionInvoice(trx, student, period.id);
+
+    // Mahasiswa lain di luar peserta contoh dikeluarkan dari kelas
+    const outsiders = await trx('course_enrollments').whereIn('class_id', newClasses)
+      .whereNotIn('student_id', [student.id, ...memberIds]).whereIn('status', ['SUBMITTED', 'APPROVED']).select('id', 'student_id');
+    if (outsiders.length) {
+      await trx('course_enrollments').whereIn('id', outsiders.map((r) => r.id)).update({ status: 'CANCELLED' });
+      for (const id of new Set(outsiders.map((r) => r.student_id))) {
+        await billing.syncTuitionInvoice(trx, await one('students', { id }), period.id);
+      }
+    }
+
+    // Hanya tiga akun yang aktif. Sesi akun lain langsung berakhir.
+    const keep = [ADMIN, LECTURER, STUDENT];
+    await trx('accounts').whereIn('username', keep).update({ is_active: true });
+    await trx('accounts').whereNotIn('username', keep).where({ is_active: true })
+      .update({ is_active: false, token_version: trx.raw('token_version + 1') });
   });
   console.log(`Selesai: ${CLASSES.length} matakuliah, ${MEMBERS.length} mahasiswa contoh, presensi pertemuan 1 dibuka.`);
+  console.log(`Akun yang bisa login: ${ADMIN}, ${LECTURER}, ${STUDENT}`);
   if (replaced) console.log(`${replaced} data lama sudah disamarkan.`);
 }
 

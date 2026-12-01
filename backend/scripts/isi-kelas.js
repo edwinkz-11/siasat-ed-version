@@ -1,3 +1,25 @@
+// Riwayat studi Bella: 4 semester dan total 75 sks, semua matakuliah baru bernilai 2 atau 3 sks.
+// Semester 3 dan 4 melanjutkan matakuliah dari data awal (9 dan 6 sks), jadi total akhir tepat 75.
+// kode, nama, sks, nilai angka
+const HISTORY = [
+  { year: '2024/2025', type: 'ODD', semester: 1, courses: [
+    ['TC111', 'Pendidikan Agama', 2, 88], ['TC112', 'Bahasa Indonesia', 2, 90], ['TC113', 'Bahasa Inggris', 2, 83],
+    ['TC114', 'Kalkulus', 3, 72], ['TC115', 'Logika Informatika', 3, 81], ['TC116', 'Fisika Dasar', 3, 67],
+    ['TC117', 'Pengantar Pemrograman', 3, 86]] },
+  { year: '2024/2025', type: 'EVEN', semester: 2, courses: [
+    ['TC121', 'Pendidikan Kewarganegaraan', 2, 91], ['TC122', 'Statistika dan Probabilitas', 3, 74],
+    ['TC123', 'Aljabar Linear', 3, 69], ['TC124', 'Organisasi dan Arsitektur Komputer', 3, 78],
+    ['TC125', 'Pemrograman Berorientasi Objek', 3, 87], ['TC126', 'Sistem Digital', 3, 76],
+    ['TC127', 'Etika dan Profesi', 3, 89]] },
+  { year: '2025/2026', type: 'ODD', semester: 3, courses: [
+    ['TC131', 'Analisis dan Desain Sistem', 3, 84], ['TC132', 'Pemrograman Web', 3, 92],
+    ['TC133', 'Komunikasi Data', 3, 73], ['TC134', 'Kewirausahaan', 2, 85]] },
+  { year: '2025/2026', type: 'EVEN', semester: 4, courses: [
+    ['TC241', 'Kecerdasan Buatan', 3, 80], ['TC242', 'Pemrograman Mobile', 3, 88],
+    ['TC243', 'Keamanan Informasi', 3, 71], ['TC244', 'Metodologi Penelitian', 2, 86]] },
+];
+const SEMESTER_NOW = 5;
+
 /**
  * Data contoh kelas semester berjalan dengan tiga akun login: admin, dosen1, 672025002 (Bella).
  * Akun lain DINONAKTIFKAN (tidak dihapus). Semua peserta tambahan FIKTIF. Aman dijalankan berulang.
@@ -72,6 +94,64 @@ async function ensureRegistrationPaid(student, periodId) {
   const va = await billing.requestVirtualAccount(student.id, invoiceId, 'BNI');
   await billing.recordPayment({ va_number: va.va_number, amount: va.amount, channel: 'SIMULASI', bank_reference: `CONTOH-REG-${invoiceId}` });
   return true;
+}
+
+/** Empat semester sebelumnya lengkap dengan nilai, supaya transkrip berisi 75 sks dan Bella berada di semester 5. */
+async function fillHistory(trx, { student, owner, one, ensure }) {
+  const shift = (date, days) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d; };
+  const day = (d) => d.toISOString().slice(0, 10);
+  const lecturers = await trx('lecturers as l').join('accounts as a', 'a.id', 'l.account_id')
+    .whereIn('a.username', ['dosen1', 'dosen2', 'dosen3']).orderBy('a.username').select('l.id');
+  const staff = lecturers.length ? lecturers.map((l) => l.id) : [owner.id];
+  const scales = await trx('grade_scales').orderBy('min_score', 'desc');
+  const basis = { ODD: await one('academic_periods', { academic_year: '2025/2026', semester_type: 'ODD' }), EVEN: await one('academic_periods', { academic_year: '2025/2026', semester_type: 'EVEN' }) };
+  if (!basis.ODD || !basis.EVEN) throw new Error('Periode 2025/2026 tidak ditemukan, jalankan db:seed dulu');
+  const room = await ensure('rooms', { code: 'FTI-401' }, { name: 'Ruang Teori 401', capacity: 40 });
+  const slots = [['07:00', '09:30'], ['09:30', '12:00'], ['13:00', '15:30']];
+
+  let order = 0;
+  for (const block of HISTORY) {
+    const year = block.year;
+    let period = await one('academic_periods', { academic_year: year, semester_type: block.type });
+    if (!period) {
+      const start = shift(basis[block.type].start_date, -365);
+      period = { id: await insert(trx, 'academic_periods', {
+        academic_year: year, semester_type: block.type, is_active: false, start_date: day(start), end_date: day(shift(day(start), 150)),
+        reregistration_open_at: shift(day(start), -15), reregistration_close_at: shift(day(start), -5),
+        course_registration_open_at: shift(day(start), -10), course_registration_close_at: shift(day(start), 14),
+      }), start_date: day(start), end_date: day(shift(day(start), 150)) };
+    }
+    const where = { student_id: student.id, academic_period_id: period.id };
+    const registered = await one('reregistrations', where);
+    const values = { semester_number: block.semester, status: 'COMPLETED', max_credits: Math.max(registered?.max_credits || 0, 20) };
+    if (registered) await trx('reregistrations').where({ id: registered.id }).update(values);
+    else await insert(trx, 'reregistrations', { ...where, ...values, registered_at: shift(period.start_date, -8) });
+
+    for (let i = 0; i < block.courses.length; i++) {
+      const [code, name, credits, score] = block.courses[i];
+      const course_id = await ensure('courses', { code }, {
+        name, study_program_id: student.study_program_id, credits, theory_credits: credits, practice_credits: 0, recommended_semester: block.semester,
+      });
+      const class_id = await ensure('classes', { course_id, academic_period_id: period.id, class_code: 'A' }, { quota: 40 });
+      const lecturer_id = staff[order % staff.length];
+      await ensure('class_lecturers', { class_id, lecturer_id }, { role: 'COORDINATOR' });
+      if (!(await one('class_schedules', { class_id }))) {
+        const [start, end] = slots[Math.floor(i / 5) % slots.length];
+        await insert(trx, 'class_schedules', { class_id, room_id: room, day_of_week: (i % 5) + 1, start_time: start, end_time: end });
+      }
+      const enrollment_id = await ensure('course_enrollments', { student_id: student.id, class_id }, {
+        status: 'APPROVED', approved_by: owner.id, approved_at: shift(period.start_date, 7), enrolled_at: shift(period.start_date, 3),
+      });
+      if (!(await one('grades', { enrollment_id }))) {
+        const scale = scales.find((s) => score >= s.min_score);
+        await insert(trx, 'grades', {
+          enrollment_id, grade_scale_id: scale.id, score, letter_snapshot: scale.letter, grade_point_snapshot: scale.grade_point,
+          credits_snapshot: credits, entered_by: lecturer_id, updated_at: shift(period.end_date, -7),
+        });
+      }
+      order += 1;
+    }
+  }
 }
 
 async function main() {
@@ -150,9 +230,11 @@ async function main() {
     // Registrasi ulang periode aktif harus selesai agar semester dan beban SKS tampil
     const where = { student_id: student.id, academic_period_id: period.id };
     const registration = await one('reregistrations', where);
-    const done = { status: 'COMPLETED', max_credits: Math.max(registration?.max_credits || 0, 21), registered_at: registration?.registered_at || now };
-    if (!registration) await insert(trx, 'reregistrations', { ...where, ...done, semester_number: 3 });
-    else if (registration.status !== 'COMPLETED') await trx('reregistrations').where({ id: registration.id }).update(done);
+    const done = { status: 'COMPLETED', max_credits: Math.max(registration?.max_credits || 0, 21), registered_at: registration?.registered_at || now, semester_number: SEMESTER_NOW };
+    if (!registration) await insert(trx, 'reregistrations', { ...where, ...done });
+    else await trx('reregistrations').where({ id: registration.id }).update(done);
+
+    await fillHistory(trx, { student, owner, one, ensure });
 
     // Bella hanya memegang 7 matakuliah di atas pada semester berjalan
     const old = await trx('course_enrollments as e').join('classes as k', 'k.id', 'e.class_id')

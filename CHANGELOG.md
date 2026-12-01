@@ -14,6 +14,10 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diubah (riwayat studi contoh)
+- Data contoh Bella kini berada di semester 5 dengan 75 sks dari 4 semester sebelumnya. Matakuliah baru bernilai 2 atau 3 sks, nilainya tampil di Transkrip Nilai beserta IPK dan total sks.
+- Hasil Studi menampilkan semester lalu, yaitu periode tepat sebelum periode aktif. Saat admin mengaktifkan semester baru, halaman ini otomatis kosong sampai nilai semester itu masuk. Semester lama tetap bisa dibuka lewat pilihan periode.
+
 ### Diubah (tagihan dan data administrasi)
 - Halaman Tagihan mahasiswa menjadi satu tabel: SPP, BPP, dan Layanan kemahasiswaan dengan kolom Total tagihan, Terbayar, dan Harus dibayar.
 - Tagihan belum lunas menampilkan lima bank (BRI, BCA, BNI, Mandiri, Bank Jateng). Tagihan lunas hanya menampilkan tabel.

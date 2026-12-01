@@ -5,13 +5,12 @@ const { validate } = require('../utils/validate');
 const { fail, toId } = require('../utils/http');
 const { upload, sendClassFile, removeFile } = require('../services/files');
 const { tree, levels } = require('../services/kkmOptions');
+const { submissions } = require('../services/kkm');
 
 const PROOF = ['.pdf', '.png', '.jpg', '.jpeg'];
 
 router.get('/', async (req, res) => {
-  const rows = await db('activity_submissions').where({ student_id: req.student.id }).orderBy('id', 'desc')
-    .select('id', 'activity_type', 'activity_group', 'position', 'activity_name', 'activity_time', 'level', 'status');
-  res.json({ rows });
+  res.json({ rows: await submissions().where('v.student_id', req.student.id).orderBy('v.id', 'desc') });
 });
 
 router.get('/options', (req, res) => res.json({ tree, levels }));

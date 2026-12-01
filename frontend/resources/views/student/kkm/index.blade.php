@@ -23,9 +23,9 @@
                         <td><a href="{{ route('student.activities.proof', $r['id']) }}">File Bukti</a></td>
                         <td>
                             @if ($r['status'] === 'APPROVED')
-                                <span class="badge ok">Disetujui</span>
+                                <span class="badge ok">Disetujui</span><br><small>{{ $r['points'] }} poin</small>
                             @elseif ($r['status'] === 'REJECTED')
-                                <span class="badge bad">Ditolak</span>
+                                <span class="badge bad">Ditolak</span><br><small>{{ $r['review_note'] }}</small>
                             @else
                                 <span class="badge warn">Menunggu persetujuan</span>
                             @endif

@@ -7,6 +7,7 @@ const { decrypt, mask } = require('../utils/crypto');
 const academic = require('../services/academic');
 const billing = require('../services/billing');
 const { removeFile } = require('../services/files');
+const { removeActivity } = require('../services/kkm');
 
 const found = async (table, id, conn = db) => (await conn(table).where({ id }).first()) || fail(404, 'Data tidak ditemukan');
 const like = (builder, columns, term) => {
@@ -37,6 +38,7 @@ router.get('/dashboard', async (req, res) => {
     classes: period ? await count(db('classes').where({ academic_period_id: period.id })) : 0,
     unpaid_invoices: await count(db('invoices').where({ status: 'UNPAID' })),
     pending_enrollments: await count(db('course_enrollments').where({ status: 'SUBMITTED' })),
+    pending_submissions: await count(db('activity_submissions').where({ status: 'SUBMITTED' })),
   });
 });
 
@@ -524,7 +526,7 @@ router.post('/activities', async (req, res) => {
 });
 
 router.delete('/activities/:id', async (req, res) => {
-  if (!(await db('student_activities').where({ id: toId(req.params.id) }).delete())) fail(404, 'Data tidak ditemukan');
+  await removeActivity(toId(req.params.id));
   res.json({ message: 'Kegiatan dihapus' });
 });
 
@@ -544,5 +546,7 @@ router.get('/administrations/:studentId', async (req, res) => {
     },
   });
 });
+
+router.use('/activity-submissions', require('./kkmAdmin'));
 
 module.exports = router;

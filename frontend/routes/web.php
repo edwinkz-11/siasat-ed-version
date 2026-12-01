@@ -114,3 +114,10 @@ Route::middleware('role:STUDENT')->prefix('student')->name('student.')->controll
     Route::post('/activities/submissions', 'store')->name('activities.store');
     Route::get('/download/activity-proofs/{id}', 'file')->name('activities.proof')->whereNumber('id');
 });
+
+// Verifikasi Pengajuan KKM
+Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->controller(\App\Http\Controllers\AdminKkmController::class)->group(function () {
+    Route::get('/kkm', 'index')->name('kkm');
+    Route::get('/kkm/{id}/file', 'file')->name('kkm.file')->whereNumber('id');
+    Route::post('/kkm/{id}/review', 'review')->name('kkm.review')->whereNumber('id');
+});

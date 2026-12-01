@@ -1,6 +1,6 @@
-# SIASAT (versi tugas kuliah)
+# SIASAT versi ed
 
-Frontend **Laravel**, backend **Node.js (Express)**, database **PostgreSQL** atau **MySQL/MariaDB**.
+Frontend **Laravel**, backend **Node.js (Express)**, database  **MySQL**
 Bukan sistem resmi universitas.
 
 ```

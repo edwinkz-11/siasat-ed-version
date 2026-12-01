@@ -195,7 +195,7 @@ const accountRules = {
   username: { required: true, min: 3, max: 50, pattern: /^[A-Za-z0-9._-]+$/, message: 'Username hanya huruf, angka, titik, garis', label: 'Username' },
   email: { required: true, type: 'email', max: 100, label: 'Email' },
 };
-const password = { required: true, min: 8, max: 72, raw: true, label: 'Kata sandi' };
+const password = { required: true, min: 8, max: 72, raw: true, strong: true, label: 'Kata sandi' };
 const optionalPassword = { ...password, required: false };
 
 async function createAccount(trx, { username, email, password: plain }, role) {

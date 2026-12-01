@@ -20,7 +20,7 @@ const loginLimit = [
 ];
 const resetLimit = limiter({ max: 8, windowMs: 15 * MINUTE, key: (req) => String(req.body?.email || '').toLowerCase() });
 const changeLimit = limiter({ max: 8, windowMs: 15 * MINUTE, key: (req) => String(req.account.id), failuresOnly: true });
-const passwordRule = { required: true, min: 8, max: 72, raw: true };
+const passwordRule = { required: true, min: 8, max: 72, raw: true, strong: true, label: 'Kata sandi' };
 
 async function profileName(account) {
   if (account.role === 'STUDENT') return (await db('students').where({ account_id: account.id }).first())?.name;

@@ -8,7 +8,7 @@ const { fail } = require('../utils/http');
 const ALLOWED = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.zip', '.txt', '.png', '.jpg', '.jpeg'];
 fs.mkdirSync(config.uploadDir, { recursive: true });
 
-const upload = multer({
+const multerUpload = multer({
   storage: multer.diskStorage({
     destination: config.uploadDir,
     // Nama di disk dibuat acak, nama asli disimpan di database
@@ -22,6 +22,33 @@ const upload = multer({
     return cb(error);
   },
 });
+
+const SIGNATURES = {
+  '.pdf': [Buffer.from('%PDF')],
+  '.png': [Buffer.from([0x89, 0x50, 0x4e, 0x47])],
+  '.jpg': [Buffer.from([0xff, 0xd8, 0xff])],
+  '.jpeg': [Buffer.from([0xff, 0xd8, 0xff])],
+  '.zip': [Buffer.from('PK')], '.docx': [Buffer.from('PK')], '.pptx': [Buffer.from('PK')], '.xlsx': [Buffer.from('PK')],
+  '.doc': [Buffer.from([0xd0, 0xcf, 0x11, 0xe0])], '.ppt': [Buffer.from([0xd0, 0xcf, 0x11, 0xe0])], '.xls': [Buffer.from([0xd0, 0xcf, 0x11, 0xe0])],
+};
+
+/** Berkas kosong atau isinya tidak cocok dengan ekstensinya (mis. HTML bernama .pdf) ditolak dan dihapus. */
+function verifyContent(req, res, next) {
+  const file = req.file;
+  if (!file) return next();
+  const reject = (message) => { fs.rmSync(file.path, { force: true }); next(Object.assign(new Error(message), { status: 422 })); };
+  if (!file.size) return reject('Berkas kosong');
+  const ext = path.extname(file.filename).toLowerCase();
+  const head = Buffer.alloc(8);
+  const fd = fs.openSync(file.path, 'r');
+  try { fs.readSync(fd, head, 0, 8, 0); } finally { fs.closeSync(fd); }
+  const wanted = SIGNATURES[ext];
+  if (wanted && !wanted.some((sig) => head.subarray(0, sig.length).equals(sig))) return reject('Isi berkas tidak sesuai dengan jenis ekstensinya');
+  if (ext === '.txt' && fs.readFileSync(file.path).includes(0)) return reject('Isi berkas tidak sesuai dengan jenis ekstensinya');
+  return next();
+}
+
+const upload = { single: (field) => [multerUpload.single(field), verifyContent] };
 
 const filePath = (stored) => path.join(config.uploadDir, path.basename(stored));
 

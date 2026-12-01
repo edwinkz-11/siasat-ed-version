@@ -17,15 +17,15 @@ let server;
 let base;
 const tokens = {};
 
-async function api(method, url, { as, body, raw, headers = {} } = {}) {
+async function api(method, url, { as, body, raw, form, headers = {} } = {}) {
   const res = await fetch(base + url, {
     method,
     headers: {
-      ...(body !== undefined || raw !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(body !== undefined || raw !== undefined ? { 'Content-Type': 'application/json' } : {}), // form: fetch menentukan batas multipart sendiri
       ...(as ? { Authorization: `Bearer ${tokens[as]}` } : {}),
       ...headers,
     },
-    body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),
+    body: form ?? raw ?? (body !== undefined ? JSON.stringify(body) : undefined),
   });
   const type = res.headers.get('content-type') || '';
   const data = type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer());

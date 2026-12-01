@@ -23,9 +23,9 @@
 
 | Peran | Kemampuan |
 |---|---|
-| **Mahasiswa** | Registrasi ulang, tagihan dan virtual account (simulasi), registrasi matakuliah, jadwal kuliah, daftar peserta kelas, presensi, link materi dan meet, kritik dan saran, hasil studi, transkrip, keaktifan |
-| **Dosen** | Persetujuan KRS, kelola pertemuan dan presensi, unggah berkas dan RPS, input nilai, membaca kritik dan saran |
-| **Admin** | Kelola akun dan data master, kelas dan jadwal, tagihan, keaktifan, rekap jadwal dan pembayaran |
+| **Mahasiswa** | Registrasi ulang, tagihan dan virtual account (simulasi), registrasi matakuliah, jadwal kuliah, daftar peserta kelas, presensi, link materi dan meet, kritik dan saran, hasil studi, transkrip, keaktifan, pengajuan poin KKM dengan file bukti |
+| **Dosen** | Persetujuan KRS, kelola pertemuan dan presensi, unggah berkas dan RPS, input nilai, membaca kritik dan saran, melihat KKM mahasiswa bimbingan |
+| **Admin** | Kelola akun dan data master, kelas dan jadwal, tagihan, keaktifan, verifikasi pengajuan KKM, rekap jadwal dan pembayaran |
 
 Dokumen PDF (kartu studi, transkrip, tagihan, rekap jadwal, dan rekap pembayaran) dibuat langsung oleh backend.
 
@@ -39,12 +39,32 @@ Dokumen PDF (kartu studi, transkrip, tagihan, rekap jadwal, dan rekap pembayaran
 | **Presensi** | **Daftar Peserta** |
 | ![Presensi](docs/screenshots/presensi.png) | ![Daftar peserta](docs/screenshots/peserta.png) |
 
+| **Hasil Studi** | **Pengajuan Poin KKM** |
+| ![Hasil studi](docs/screenshots/hasil-studi.png) | ![Pengajuan KKM](docs/screenshots/kkm.png) |
+
 <details>
-<summary>Dasbor admin</summary>
+<summary>Dasbor dan verifikasi KKM (admin)</summary>
+
+![Verifikasi pengajuan KKM](docs/screenshots/kkm-admin.png)
 
 ![Dasbor admin](docs/screenshots/admin.png)
 
 </details>
+
+## Alur Pengajuan KKM
+
+```mermaid
+flowchart LR
+    A["Mahasiswa mengajukan<br>dan unggah bukti"] --> B{"Admin memeriksa"}
+    B -- Setuju, isi poin --> C["Masuk Transkrip KKM"]
+    B -- Tolak, isi alasan --> D["Alasan tampil di mahasiswa"]
+    C --> E["Dosen wali dapat melihat"]
+```
+
+- Poin diisi manual oleh admin. Aplikasi belum memuat tabel poin resmi.
+- Pilihan form ada di `backend/src/services/kkmOptions.js`. Posisi bertanda `CONTOH` perlu disesuaikan dengan pedoman KKM.
+- File bukti berupa PDF, JPG, atau PNG.
+- Bila admin menghapus kegiatan yang berasal dari pengajuan, statusnya kembali menunggu persetujuan.
 
 ## Arsitektur
 
@@ -59,7 +79,7 @@ flowchart LR
 |---|---|
 | Frontend | Laravel 13, Blade, CSS dan JavaScript tanpa proses build |
 | Backend | Node.js, Express 5, Knex, PDFKit |
-| Database | MySQL 8, MariaDB, atau PostgreSQL (28 tabel) |
+| Database | MySQL 8, MariaDB, atau PostgreSQL (29 tabel) |
 
 ## Instalasi
 
@@ -120,6 +140,16 @@ php artisan serve
 
 Buka `http://localhost:8000`.
 
+### Memperbarui pemasangan lama
+
+```bash
+git pull
+cd backend
+npm install
+npm run db:migrate      # menambah tabel baru, data lama tetap ada
+npm start               # backend wajib di-restart setelah kodenya berubah
+```
+
 ## Akun Demo
 
 Setelah `node scripts/isi-kelas.js` dijalankan, tiga akun berikut aktif (kata sandi: `password123`).
@@ -140,6 +170,9 @@ Skrip tersebut menonaktifkan akun lain tanpa menghapus datanya, dan menambahkan 
 2. Klik **kode** matakuliah untuk melihat peserta.
 3. Klik **Presensi**, lalu **Hadir**.
 4. Masuk sebagai `dosen1`, buka kelas untuk melihat rekap kehadiran.
+5. Sebagai `672025002`, buka **Keaktifan Mahasiswa**, lalu **Pengajuan Poin KKM**.
+6. Sebagai `admin`, buka **Pengajuan KKM**, lalu setujui atau tolak.
+7. Sebagai `dosen1`, buka **Persetujuan KRS**, pilih mahasiswa, lalu gulir ke daftar KKM.
 
 ## Pengujian
 
@@ -150,7 +183,7 @@ cd backend
 npm test
 ```
 
-- 182 pengujian otomatis backend lolos pada PostgreSQL dan MariaDB.
+- 187 pengujian otomatis backend lolos pada PostgreSQL dan MariaDB.
 - Pengujian otomatis belum dijalankan pada MySQL. Pemakaian aplikasi di MySQL 8 dan Laravel 13 dicoba secara manual.
 - Contoh request tersedia di `docs/SIASAT.postman_collection.json`.
 
@@ -158,6 +191,7 @@ npm test
 
 | Gejala | Solusi |
 |---|---|
+| "Alamat API tidak ditemukan" (404) | Backend masih versi lama. Hentikan, jalankan `npm run db:migrate`, lalu `npm start` |
 | `Could not open input file: artisan` | Jalankan perintah dari folder `frontend` |
 | "Backend tidak bisa dihubungi" | Pastikan `npm start` masih berjalan |
 | Gagal menyambung database | Periksa `DB_CLIENT`, port, user, dan password di `backend/.env` |
@@ -178,6 +212,7 @@ siasat-ed-version/
 
 ## Dokumentasi
 
+- [Catatan perubahan](CHANGELOG.md)
 - [Analisis SRS dan ERD](docs/ANALISIS.md)
 - [Panduan hosting](docs/DEPLOY.md)
 - [Laporan QA](docs/LAPORAN_QA.md)

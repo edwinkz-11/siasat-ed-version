@@ -1,6 +1,5 @@
 -- Dibuat dari migrasi Knex (termasuk riwayat migrasi)
 SET FOREIGN_KEY_CHECKS=0;
-/*M!999999\- enable the sandbox mode */ 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -59,6 +58,35 @@ CREATE TABLE `activity_categories` (
   UNIQUE KEY `activity_categories_name_unique` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `activity_submissions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `activity_submissions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `student_id` int(10) unsigned NOT NULL,
+  `activity_type` varchar(60) NOT NULL,
+  `activity_group` varchar(150) NOT NULL,
+  `position` varchar(150) NOT NULL,
+  `activity_name` varchar(250) NOT NULL,
+  `activity_time` varchar(100) NOT NULL,
+  `level` varchar(40) NOT NULL,
+  `file_name` varchar(150) NOT NULL,
+  `file_url` varchar(100) NOT NULL,
+  `status` varchar(20) NOT NULL DEFAULT 'SUBMITTED',
+  `created_at` datetime NOT NULL,
+  `activity_id` int(10) unsigned DEFAULT NULL,
+  `reviewed_by` int(10) unsigned DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `review_note` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `activity_submissions_student_id_index` (`student_id`),
+  KEY `activity_submissions_activity_id_index` (`activity_id`),
+  KEY `activity_submissions_reviewed_by_index` (`reviewed_by`),
+  CONSTRAINT `activity_submissions_activity_id_foreign` FOREIGN KEY (`activity_id`) REFERENCES `student_activities` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `activity_submissions_reviewed_by_foreign` FOREIGN KEY (`reviewed_by`) REFERENCES `accounts` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `activity_submissions_student_id_foreign` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `attendances`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -84,6 +112,7 @@ CREATE TABLE `class_files` (
   `file_name` varchar(150) NOT NULL,
   `file_url` varchar(255) NOT NULL,
   `uploaded_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `is_rps` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `idx_class_files_class_id` (`class_id`),
   CONSTRAINT `class_files_class_id_foreign` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -302,6 +331,22 @@ CREATE TABLE `lecturers` (
   CONSTRAINT `lecturers_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `meeting_feedbacks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `meeting_feedbacks` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `meeting_id` int(10) unsigned NOT NULL,
+  `enrollment_id` int(10) unsigned NOT NULL,
+  `content` varchar(500) NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `meeting_feedbacks_meeting_id_enrollment_id_unique` (`meeting_id`,`enrollment_id`),
+  KEY `meeting_feedbacks_enrollment_id_index` (`enrollment_id`),
+  CONSTRAINT `meeting_feedbacks_enrollment_id_foreign` FOREIGN KEY (`enrollment_id`) REFERENCES `course_enrollments` (`id`) ON UPDATE CASCADE,
+  CONSTRAINT `meeting_feedbacks_meeting_id_foreign` FOREIGN KEY (`meeting_id`) REFERENCES `meetings` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `meetings`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -313,6 +358,8 @@ CREATE TABLE `meetings` (
   `topic` varchar(200) NOT NULL,
   `attendance_opened_at` datetime DEFAULT NULL,
   `attendance_closed_at` datetime DEFAULT NULL,
+  `material_url` varchar(500) DEFAULT NULL,
+  `meet_url` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `meetings_class_id_meeting_number_unique` (`class_id`,`meeting_number`),
   CONSTRAINT `meetings_class_id_foreign` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
@@ -515,7 +562,6 @@ CREATE TABLE `virtual_accounts` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
-/*M!999999\- enable the sandbox mode */ 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -527,17 +573,24 @@ CREATE TABLE `virtual_accounts` (
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
+LOCK TABLES `knex_migrations` WRITE;
 /*!40000 ALTER TABLE `knex_migrations` DISABLE KEYS */;
 INSERT INTO `knex_migrations` VALUES
-(10,'20261201000000_init_schema.js',1,'2026-12-01 22:47:07'),
-(11,'20261202000000_integrity.js',2,'2026-12-01 22:47:08'),
-(12,'20261202000100_report_documents.js',2,'2026-12-01 22:47:08');
+(1,'20261201000000_init_schema.js',1,'2026-12-02 01:34:42'),
+(2,'20261202000000_integrity.js',1,'2026-12-02 01:34:42'),
+(3,'20261202000100_report_documents.js',1,'2026-12-02 01:34:42'),
+(4,'20261202000200_schedule_materials.js',1,'2026-12-02 01:34:42'),
+(5,'20261202000300_activity_submissions.js',1,'2026-12-02 01:34:42'),
+(6,'20261202000400_submission_review.js',1,'2026-12-02 01:34:42');
 /*!40000 ALTER TABLE `knex_migrations` ENABLE KEYS */;
+UNLOCK TABLES;
 
+LOCK TABLES `knex_migrations_lock` WRITE;
 /*!40000 ALTER TABLE `knex_migrations_lock` DISABLE KEYS */;
 INSERT INTO `knex_migrations_lock` VALUES
 (1,0);
 /*!40000 ALTER TABLE `knex_migrations_lock` ENABLE KEYS */;
+UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

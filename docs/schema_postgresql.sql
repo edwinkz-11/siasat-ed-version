@@ -3,6 +3,7 @@
 -- PostgreSQL database dump
 --
 
+\restrict hiCgcujbkcNTBTKO3D3TymbSkO3c86jAHjc25bQNgY2pylip0VotnuMgDG0q7wr
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -131,6 +132,50 @@ ALTER SEQUENCE public.activity_categories_id_seq OWNED BY public.activity_catego
 
 
 --
+-- Name: activity_submissions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.activity_submissions (
+    id integer NOT NULL,
+    student_id integer NOT NULL,
+    activity_type character varying(60) NOT NULL,
+    activity_group character varying(150) NOT NULL,
+    "position" character varying(150) NOT NULL,
+    activity_name character varying(250) NOT NULL,
+    activity_time character varying(100) NOT NULL,
+    level character varying(40) NOT NULL,
+    file_name character varying(150) NOT NULL,
+    file_url character varying(100) NOT NULL,
+    status character varying(20) DEFAULT 'SUBMITTED'::character varying NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    activity_id integer,
+    reviewed_by integer,
+    reviewed_at timestamp with time zone,
+    review_note character varying(255)
+);
+
+
+--
+-- Name: activity_submissions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.activity_submissions_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: activity_submissions_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.activity_submissions_id_seq OWNED BY public.activity_submissions.id;
+
+
+--
 -- Name: attendances; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -173,7 +218,8 @@ CREATE TABLE public.class_files (
     class_id integer NOT NULL,
     file_name character varying(150) NOT NULL,
     file_url character varying(255) NOT NULL,
-    uploaded_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+    uploaded_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    is_rps boolean DEFAULT false NOT NULL
 );
 
 
@@ -649,6 +695,39 @@ ALTER SEQUENCE public.lecturers_id_seq OWNED BY public.lecturers.id;
 
 
 --
+-- Name: meeting_feedbacks; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.meeting_feedbacks (
+    id integer NOT NULL,
+    meeting_id integer NOT NULL,
+    enrollment_id integer NOT NULL,
+    content character varying(500) NOT NULL,
+    updated_at timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: meeting_feedbacks_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.meeting_feedbacks_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: meeting_feedbacks_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.meeting_feedbacks_id_seq OWNED BY public.meeting_feedbacks.id;
+
+
+--
 -- Name: meetings; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -659,7 +738,9 @@ CREATE TABLE public.meetings (
     meeting_date date NOT NULL,
     topic character varying(200) NOT NULL,
     attendance_opened_at timestamp with time zone,
-    attendance_closed_at timestamp with time zone
+    attendance_closed_at timestamp with time zone,
+    material_url character varying(500),
+    meet_url character varying(500)
 );
 
 
@@ -1070,6 +1151,13 @@ ALTER TABLE ONLY public.activity_categories ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: activity_submissions id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.activity_submissions ALTER COLUMN id SET DEFAULT nextval('public.activity_submissions_id_seq'::regclass);
+
+
+--
 -- Name: attendances id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1172,6 +1260,13 @@ ALTER TABLE ONLY public.knex_migrations_lock ALTER COLUMN index SET DEFAULT next
 --
 
 ALTER TABLE ONLY public.lecturers ALTER COLUMN id SET DEFAULT nextval('public.lecturers_id_seq'::regclass);
+
+
+--
+-- Name: meeting_feedbacks id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.meeting_feedbacks ALTER COLUMN id SET DEFAULT nextval('public.meeting_feedbacks_id_seq'::regclass);
 
 
 --
@@ -1305,6 +1400,14 @@ ALTER TABLE ONLY public.activity_categories
 
 ALTER TABLE ONLY public.activity_categories
     ADD CONSTRAINT activity_categories_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: activity_submissions activity_submissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.activity_submissions
+    ADD CONSTRAINT activity_submissions_pkey PRIMARY KEY (id);
 
 
 --
@@ -1524,6 +1627,22 @@ ALTER TABLE ONLY public.lecturers
 
 
 --
+-- Name: meeting_feedbacks meeting_feedbacks_meeting_id_enrollment_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.meeting_feedbacks
+    ADD CONSTRAINT meeting_feedbacks_meeting_id_enrollment_id_unique UNIQUE (meeting_id, enrollment_id);
+
+
+--
+-- Name: meeting_feedbacks meeting_feedbacks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.meeting_feedbacks
+    ADD CONSTRAINT meeting_feedbacks_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: meetings meetings_class_id_meeting_number_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1700,6 +1819,27 @@ ALTER TABLE ONLY public.virtual_accounts
 
 
 --
+-- Name: activity_submissions_activity_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX activity_submissions_activity_id_index ON public.activity_submissions USING btree (activity_id);
+
+
+--
+-- Name: activity_submissions_reviewed_by_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX activity_submissions_reviewed_by_index ON public.activity_submissions USING btree (reviewed_by);
+
+
+--
+-- Name: activity_submissions_student_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX activity_submissions_student_id_index ON public.activity_submissions USING btree (student_id);
+
+
+--
 -- Name: idx_attendances_enrollment_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1861,6 +2001,13 @@ CREATE INDEX idx_virtual_accounts_invoice_id ON public.virtual_accounts USING bt
 
 
 --
+-- Name: meeting_feedbacks_enrollment_id_index; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX meeting_feedbacks_enrollment_id_index ON public.meeting_feedbacks USING btree (enrollment_id);
+
+
+--
 -- Name: password_reset_tokens_token_hash_index; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1879,6 +2026,30 @@ CREATE INDEX report_documents_generated_by_index ON public.report_documents USIN
 --
 
 CREATE INDEX report_documents_student_id_index ON public.report_documents USING btree (student_id);
+
+
+--
+-- Name: activity_submissions activity_submissions_activity_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.activity_submissions
+    ADD CONSTRAINT activity_submissions_activity_id_foreign FOREIGN KEY (activity_id) REFERENCES public.student_activities(id) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+
+--
+-- Name: activity_submissions activity_submissions_reviewed_by_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.activity_submissions
+    ADD CONSTRAINT activity_submissions_reviewed_by_foreign FOREIGN KEY (reviewed_by) REFERENCES public.accounts(id) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+
+--
+-- Name: activity_submissions activity_submissions_student_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.activity_submissions
+    ADD CONSTRAINT activity_submissions_student_id_foreign FOREIGN KEY (student_id) REFERENCES public.students(id) ON UPDATE CASCADE ON DELETE RESTRICT;
 
 
 --
@@ -2042,6 +2213,22 @@ ALTER TABLE ONLY public.lecturers
 
 
 --
+-- Name: meeting_feedbacks meeting_feedbacks_enrollment_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.meeting_feedbacks
+    ADD CONSTRAINT meeting_feedbacks_enrollment_id_foreign FOREIGN KEY (enrollment_id) REFERENCES public.course_enrollments(id) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+
+--
+-- Name: meeting_feedbacks meeting_feedbacks_meeting_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.meeting_feedbacks
+    ADD CONSTRAINT meeting_feedbacks_meeting_id_foreign FOREIGN KEY (meeting_id) REFERENCES public.meetings(id) ON UPDATE CASCADE ON DELETE CASCADE;
+
+
+--
 -- Name: meetings meetings_class_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2165,11 +2352,13 @@ ALTER TABLE ONLY public.virtual_accounts
 -- PostgreSQL database dump complete
 --
 
+\unrestrict hiCgcujbkcNTBTKO3D3TymbSkO3c86jAHjc25bQNgY2pylip0VotnuMgDG0q7wr
 
 --
 -- PostgreSQL database dump
 --
 
+\restrict e0zWf2QjxVv95bSxelUAEAkxfARmrzMZJcRQYQ9Db3reMt3i4fe8YoA7d73pUSh
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -2189,9 +2378,12 @@ SET row_security = off;
 -- Data for Name: knex_migrations; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.knex_migrations VALUES (41, '20261201000000_init_schema.js', 1, '2026-12-01 15:47:05.142+00');
-INSERT INTO public.knex_migrations VALUES (42, '20261202000000_integrity.js', 2, '2026-12-01 15:47:06.036+00');
-INSERT INTO public.knex_migrations VALUES (43, '20261202000100_report_documents.js', 2, '2026-12-01 15:47:06.044+00');
+INSERT INTO public.knex_migrations VALUES (1, '20261201000000_init_schema.js', 1, '2026-12-01 18:34:42.051+00');
+INSERT INTO public.knex_migrations VALUES (2, '20261202000000_integrity.js', 1, '2026-12-01 18:34:42.086+00');
+INSERT INTO public.knex_migrations VALUES (3, '20261202000100_report_documents.js', 1, '2026-12-01 18:34:42.09+00');
+INSERT INTO public.knex_migrations VALUES (4, '20261202000200_schedule_materials.js', 1, '2026-12-01 18:34:42.095+00');
+INSERT INTO public.knex_migrations VALUES (5, '20261202000300_activity_submissions.js', 1, '2026-12-01 18:34:42.098+00');
+INSERT INTO public.knex_migrations VALUES (6, '20261202000400_submission_review.js', 1, '2026-12-01 18:34:42.1+00');
 
 
 --
@@ -2205,18 +2397,19 @@ INSERT INTO public.knex_migrations_lock VALUES (1, 0);
 -- Name: knex_migrations_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.knex_migrations_id_seq', 43, true);
+SELECT pg_catalog.setval('public.knex_migrations_id_seq', 6, true);
 
 
 --
 -- Name: knex_migrations_lock_index_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.knex_migrations_lock_index_seq', 33, true);
+SELECT pg_catalog.setval('public.knex_migrations_lock_index_seq', 1, true);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
+\unrestrict e0zWf2QjxVv95bSxelUAEAkxfARmrzMZJcRQYQ9Db3reMt3i4fe8YoA7d73pUSh
 

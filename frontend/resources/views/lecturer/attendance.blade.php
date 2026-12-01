@@ -18,7 +18,7 @@
         @method('PUT')
         <div class="table-wrap">
             <table>
-                <thead><tr><th>NIM</th><th>Nama</th><th>Waktu mengisi</th><th>Status</th><th>Kritik &amp; saran</th></tr></thead>
+                <thead><tr><th>NIM</th><th>Nama</th><th>Waktu mengisi</th><th>Status</th><th>Pesan</th></tr></thead>
                 <tbody>
                     @forelse ($data['rows'] as $r)
                         <tr>

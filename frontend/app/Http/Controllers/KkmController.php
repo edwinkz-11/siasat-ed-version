@@ -36,8 +36,8 @@ class KkmController extends Controller
         return redirect()->route('student.activities.submissions')->with('status', $result['message'] ?? 'Berhasil disimpan.');
     }
 
-    public function file($id)
+    public function file(Request $request, $id)
     {
-        return $this->api->download("student/activity-submissions/$id/file");
+        return $this->api->download("student/activity-submissions/$id/file", array_filter(['inline' => $request->query('inline')]));
     }
 }

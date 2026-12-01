@@ -81,6 +81,11 @@ class LecturerController extends Controller
         return $this->api->download("lecturer/files/$id/download");
     }
 
+    public function adviseeKkmFile(Request $request, $id, $submission)
+    {
+        return $this->api->download("lecturer/advisees/$id/kkm/$submission/file", array_filter(['inline' => $request->query('inline')]));
+    }
+
     public function deleteFile($id)
     {
         return $this->done($this->api->delete("lecturer/files/$id"));

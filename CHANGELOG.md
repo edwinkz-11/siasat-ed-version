@@ -14,6 +14,13 @@
 - Tampilan bagian atas halaman presensi dan rekap pembayaran.
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
+### Diubah (keaktifan, dasbor, dan pesan)
+- Dasbor admin dibuat lebih hidup: sapaan sesuai jam, kartu berwarna, daftar perlu tindakan, grafik tagihan dan pengajuan KKM, pintasan, serta aktivitas terbaru.
+- Tombol **Lihat bukti** membuka berkas bukti KKM di tab baru untuk admin, dosen wali (hanya mahasiswa bimbingannya), dan mahasiswa. Tombol unduh tetap ada. Hanya PDF, gambar, dan teks yang dibuka langsung.
+- Kolom Kritik & Saran pada halaman kelas dan presensi menjadi **Pesan**, tanpa segitiga.
+- Transkrip KKM dikelompokkan per rumpun dengan subtotal poin, nomor urut, huruf tingkat di samping tanggal, dan TOTAL POIN.
+- Pilihan form Pengajuan Poin KKM dilengkapi: 5 jenis kegiatan beserta kegiatan dan posisinya. Empat posisi yang tidak terlihat jelas di sumber diberi tanda di `kkmOptions.js`.
+
 ### Diubah (riwayat studi contoh)
 - `node scripts/isi-kelas.js <NIM>` bisa dipakai jika NIM mahasiswa contoh sudah diubah lewat admin.
 - Data contoh Bella kini berada di semester 5 dengan 75 sks dari 4 semester sebelumnya. Matakuliah baru bernilai 2 atau 3 sks, nilainya tampil di Transkrip Nilai beserta IPK dan total sks.

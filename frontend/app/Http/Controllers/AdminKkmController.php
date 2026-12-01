@@ -24,8 +24,8 @@ class AdminKkmController extends Controller
         return $this->done($this->api->post("admin/activity-submissions/$id/review", $data));
     }
 
-    public function file($id)
+    public function file(Request $request, $id)
     {
-        return $this->api->download("admin/activity-submissions/$id/file");
+        return $this->api->download("admin/activity-submissions/$id/file", array_filter(['inline' => $request->query('inline')]));
     }
 }

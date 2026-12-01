@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
 router.get('/:id/file', async (req, res) => {
   const record = await db('activity_submissions').where({ id: toId(req.params.id) }).first();
   if (!record) fail(404, 'Berkas tidak ditemukan');
-  sendClassFile(res, record);
+  sendClassFile(res, record, { inline: req.query.inline === '1' });
 });
 
 router.post('/:id/review', async (req, res) => {

@@ -20,7 +20,7 @@
                         <td>{{ $r['activity_name'] }}</td>
                         <td>{{ $r['activity_time'] }}</td>
                         <td>{{ $r['level'] }}</td>
-                        <td><a href="{{ route('student.activities.proof', $r['id']) }}">File Bukti</a></td>
+                        <td class="proof-links"><a href="{{ route('student.activities.proof', ['id' => $r['id'], 'inline' => 1]) }}" target="_blank" rel="noopener">Lihat</a><a href="{{ route('student.activities.proof', $r['id']) }}">Unduh</a></td>
                         <td>
                             @if ($r['status'] === 'APPROVED')
                                 <span class="badge ok">Disetujui</span><br><small>{{ $r['points'] }} poin</small>

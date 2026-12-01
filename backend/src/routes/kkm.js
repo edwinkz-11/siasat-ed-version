@@ -50,7 +50,7 @@ router.post('/', upload.single('file'), async (req, res) => {
 router.get('/:id/file', async (req, res) => {
   const record = await db('activity_submissions').where({ id: toId(req.params.id), student_id: req.student.id }).first();
   if (!record) fail(404, 'Berkas tidak ditemukan');
-  sendClassFile(res, record);
+  sendClassFile(res, record, { inline: req.query.inline === '1' });
 });
 
 module.exports = router;

@@ -25,10 +25,18 @@ const upload = multer({
 
 const filePath = (stored) => path.join(config.uploadDir, path.basename(stored));
 
-function sendClassFile(res, record) {
+// Hanya jenis ini yang aman dan masuk akal dibuka langsung di tab browser
+const PREVIEW = ['.pdf', '.png', '.jpg', '.jpeg', '.txt'];
+
+/** inline=true membuka berkas di browser (untuk bukti), selain itu diunduh. */
+function sendClassFile(res, record, { inline = false } = {}) {
   const target = filePath(record.file_url);
   if (!fs.existsSync(target)) fail(404, 'Berkas tidak ditemukan di server');
-  res.download(target, record.file_name);
+  if (inline && PREVIEW.includes(path.extname(target).toLowerCase())) {
+    res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(record.file_name)}`);
+    return res.sendFile(target);
+  }
+  return res.download(target, record.file_name);
 }
 
 const removeFile = (stored) => fs.rm(filePath(stored), { force: true }, () => {});

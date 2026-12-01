@@ -68,6 +68,7 @@ Route::middleware('role:LECTURER')->prefix('lecturer')->name('lecturer.')->contr
     Route::put('/classes/{id}/grades', 'saveGrades')->name('grades.save')->whereNumber('id');
     Route::get('/advisees', 'advisees')->name('advisees');
     Route::get('/advisees/{id}', 'advisee')->name('advisee')->whereNumber('id');
+    Route::get('/advisees/{id}/kkm/{submission}/file', 'adviseeKkmFile')->name('advisee.kkm.file')->whereNumber(['id', 'submission']);
     Route::post('/advisees/{id}', 'decide')->name('advisee.decide')->whereNumber('id');
 });
 

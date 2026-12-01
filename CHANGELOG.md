@@ -15,6 +15,7 @@
 - Berkas skema SQL di `docs/` dibuat ulang agar memuat tabel terbaru.
 
 ### Diubah (riwayat studi contoh)
+- `node scripts/isi-kelas.js <NIM>` bisa dipakai jika NIM mahasiswa contoh sudah diubah lewat admin.
 - Data contoh Bella kini berada di semester 5 dengan 75 sks dari 4 semester sebelumnya. Matakuliah baru bernilai 2 atau 3 sks, nilainya tampil di Transkrip Nilai beserta IPK dan total sks.
 - Hasil Studi menampilkan semester lalu, yaitu periode tepat sebelum periode aktif. Saat admin mengaktifkan semester baru, halaman ini otomatis kosong sampai nilai semester itu masuk. Semester lama tetap bisa dibuka lewat pilihan periode.
 

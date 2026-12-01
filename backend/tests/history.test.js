@@ -55,3 +55,15 @@ test('Hasil Studi memakai semester lalu, dan kosong otomatis saat admin mengakti
   const old = await get(`/api/student/study-results?period_id=${previous.id}`);
   assert.ok(old.rows.length > 0);
 });
+
+test('data contoh tetap jalan setelah NIM mahasiswa diubah admin, asal NIM baru disebut', async () => {
+  const student = await db('students').where({ nim: '672025002' }).first();
+  await db('students').where({ id: student.id }).update({ nim: '672024238', name: 'Mahasiswa Uji' });
+  await db('accounts').where({ id: student.account_id }).update({ username: '672024238' });
+  const script = path.join(__dirname, '..', 'scripts', 'isi-kelas.js');
+  assert.throws(() => execFileSync(process.execPath, [script], { env: process.env, encoding: 'utf8', stdio: 'pipe' }), /tidak ditemukan/);
+  execFileSync(process.execPath, [script, '672024238'], { env: process.env, encoding: 'utf8' });
+  const login = await db('accounts').where({ id: student.account_id }).first();
+  assert.ok(login.is_active, 'akun mahasiswa harus tetap aktif');
+  assert.strictEqual((await require('../src/services/academic').transcript(student.id)).earned_credits, 75);
+});

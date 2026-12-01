@@ -36,7 +36,8 @@ const { localDate } = require('../src/utils/time');
 // Hanya tiga akun ini yang bisa login
 const ADMIN = 'admin';
 const LECTURER = 'dosen1';
-const STUDENT = '672025002';
+// NIM mahasiswa contoh. Kalau NIM-nya sudah diubah lewat admin, tulis NIM baru:  node scripts/isi-kelas.js 672024238
+const STUDENT = process.argv[2] || process.env.DEMO_NIM || '672025002';
 
 const MEETINGS = 14; // jumlah pertemuan tiap matakuliah
 
@@ -159,7 +160,8 @@ async function main() {
   const period = await academic.activePeriod();
   if (!period) throw new Error('Belum ada periode aktif');
   const student = await db('students').where({ nim: STUDENT }).first();
-  if (!student) throw new Error(`Mahasiswa ${STUDENT} tidak ditemukan`);
+  if (!student) throw new Error(`Mahasiswa dengan NIM ${STUDENT} tidak ditemukan. Jika NIM-nya sudah diubah, jalankan: node scripts/isi-kelas.js <NIM>`);
+  const studentLogin = (await db('accounts').where({ id: student.account_id }).first())?.username || STUDENT;
   const owner = await db('lecturers as l').join('accounts as a', 'a.id', 'l.account_id')
     .where('a.username', LECTURER).first('l.id');
   if (!owner) throw new Error(`Akun ${LECTURER} tidak ditemukan`);
@@ -284,7 +286,7 @@ async function main() {
     }
 
     // Hanya tiga akun yang aktif. Sesi akun lain langsung berakhir.
-    const keep = [ADMIN, LECTURER, STUDENT];
+    const keep = [ADMIN, LECTURER, studentLogin];
     await trx('accounts').whereIn('username', keep).update({ is_active: true });
     await trx('accounts').whereNotIn('username', keep).where({ is_active: true })
       .update({ is_active: false, token_version: trx.raw('token_version + 1') });
@@ -292,7 +294,7 @@ async function main() {
   const paidNow = await ensureRegistrationPaid(student, period.id);
   if (paidNow) console.log('Tagihan registrasi ulang Bella dibuat dan ditandai lunas (data contoh).');
   console.log(`Selesai: ${CLASSES.length} matakuliah, ${MEMBERS.length} peserta, ${MEETINGS} pertemuan per matakuliah, pertemuan ${MEETINGS} dibuka.`);
-  console.log(`Akun yang bisa login: ${ADMIN}, ${LECTURER}, ${STUDENT}`);
+  console.log(`Akun yang bisa login: ${ADMIN}, ${LECTURER}, ${studentLogin}`);
   if (replaced) console.log(`${replaced} data lama sudah disamarkan.`);
 }
 

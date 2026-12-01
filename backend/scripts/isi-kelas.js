@@ -64,11 +64,12 @@ async function ensureRegistrationPaid(student, periodId) {
   const invoiceId = await transaction((trx) => billing.createInvoice(trx, {
     studentId: student.id, periodId, type: 'REGISTRATION',
     items: [
-      { component_name: 'SPP / BPP', amount: program.registration_fee },
+      { component_name: 'SPP', amount: program.registration_fee },
+      { component_name: 'BPP', amount: program.bpp_fee },
       { component_name: 'Layanan kemahasiswaan', amount: config.studentServiceFee },
     ],
   }));
-  const va = await billing.requestVirtualAccount(student.id, invoiceId);
+  const va = await billing.requestVirtualAccount(student.id, invoiceId, 'BNI');
   await billing.recordPayment({ va_number: va.va_number, amount: va.amount, channel: 'SIMULASI', bank_reference: `CONTOH-REG-${invoiceId}` });
   return true;
 }

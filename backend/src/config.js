@@ -55,6 +55,7 @@ module.exports = {
   encryptionKey: Buffer.from(encryptionKey, 'hex'),
   bankApiKey: secret('BANK_API_KEY', 24),
   bankSimulator: env.BANK_SIMULATOR === 'true' && !isProduction,
+  banks: ['BRI', 'BCA', 'BNI', 'Mandiri', 'Bank Jateng'],
   studentServiceFee: Number(env.STUDENT_SERVICE_FEE || 150000),
   vaValidHours: Number(env.VA_VALID_HOURS || 24),
   rateLimitPerMinute: Number(env.RATE_LIMIT_PER_MINUTE || 600),

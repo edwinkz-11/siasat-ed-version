@@ -3,7 +3,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { test, assert, api, setup, expect, db } = require('./helper');
 
-setup(['admin', 'dosen1']);
+setup(['admin', 'dosen1', '672025001']);
 
 const first = (table, where = {}) => db(table).where(where).orderBy('id').first();
 const bills = async () => ({
@@ -12,7 +12,7 @@ const bills = async () => ({
 });
 const programBody = async (code, extra) => ({
   faculty_id: (await first('faculties')).id, code, name: `Prodi ${code}`, degree_level: 'S1',
-  required_credits: 144, registration_fee: 1000000, fee_per_credit: 100000, ...extra,
+  required_credits: 144, registration_fee: 1000000, bpp_fee: 500000, fee_per_credit: 100000, ...extra,
 });
 const addProgram = async (code, extra) => api('POST', '/api/admin/study-programs', { as: 'admin', body: await programBody(code, extra) });
 
@@ -58,6 +58,39 @@ test('nilai di luar 0 sampai 100 ditolak sebelum dibulatkan', async () => {
   for (const bad of [-0.001, 100.004, '100.004']) expect(await put(bad), 422);
   expect(await put(100), 200);
   expect(await put(0), 200);
+});
+
+test('data administrasi: tempat lahir, nama rekening, bank, dan hubungan divalidasi', async () => {
+  const put = (body) => api('PUT', '/api/student/administration', { as: '672025001', body });
+  expect(await put({ birth_place: 'Jakarta 11 April 2006' }), 422);
+  expect(await put({ bank_account_holder: '1sjjdd' }), 422);
+  expect(await put({ holder_relationship: 'pribadi1' }), 422);
+  expect(await put({ bank_name: 'Bank Antah Berantah' }), 422);
+  expect(await put({ bank_account_number: '1234' }), 422);
+  expect(await put({ birth_place: 'Salatiga', bank_account_holder: "Edwin K. Papa", holder_relationship: 'Pribadi', bank_name: 'Bank Jateng', bank_account_number: '1234567890' }), 200);
+});
+
+test('tagihan registrasi terdiri dari SPP, BPP, layanan, dan VA mencatat bank pilihan', async () => {
+  const student = await first('students', { nim: '672025001' });
+  const data = (await api('GET', '/api/student/invoices', { as: '672025001' })).data;
+  assert.deepStrictEqual(data.banks, ['BRI', 'BCA', 'BNI', 'Mandiri', 'Bank Jateng']);
+  let invoice = data.invoices.find((i) => i.invoice_type === 'REGISTRATION' && i.status === 'UNPAID');
+  if (!invoice) {
+    const period = await first('academic_periods', { is_active: true });
+    await db('reregistrations').where({ student_id: student.id, academic_period_id: period.id }).delete();
+    await api('POST', '/api/student/reregistration', { as: '672025001' });
+    invoice = (await api('GET', '/api/student/invoices', { as: '672025001' })).data.invoices.find((i) => i.invoice_type === 'REGISTRATION');
+  }
+  if (invoice) assert.deepStrictEqual(invoice.items.map((i) => i.component_name).slice(0, 3), ['SPP', 'BPP', 'Layanan kemahasiswaan']);
+  if (invoice?.status === 'UNPAID') {
+    const va = (b) => api('POST', `/api/student/invoices/${invoice.id}/virtual-account`, { as: '672025001', body: { bank: b } });
+    expect(await va('Bank Palsu'), 422);
+    const bri = await va('BRI');
+    const bca = await va('BCA');
+    expect(bca, 201);
+    assert.strictEqual(bca.data.virtual_account.bank, 'BCA');
+    assert.notStrictEqual(bca.data.virtual_account.va_number, bri.data.virtual_account.va_number);
+  }
 });
 
 test('data contoh: tagihan registrasi Bella lunas sehingga KRS terbuka, aman diulang', async () => {

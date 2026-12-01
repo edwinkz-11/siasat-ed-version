@@ -30,7 +30,7 @@ exports.seed = async (knex) => {
   const program = (faculty_id, code, name) =>
     add('study_programs', {
       faculty_id, code, name, degree_level: 'S1', required_credits: 144,
-      registration_fee: 2500000, fee_per_credit: 225000,
+      registration_fee: 1500000, bpp_fee: 1000000, fee_per_credit: 225000,
     });
   const ti = await program(fti, '672', 'Teknik Informatika');
   await program(fiskom, '362', 'Ilmu Komunikasi');
@@ -67,7 +67,7 @@ exports.seed = async (knex) => {
     national_id_hash: sha256Keyed('3300000000000011'),
     phone_number: '081200000001', contact_email: 'andreas@contoh.test',
     bank_account_number: encrypt('1234567890'), bank_name: 'BNI',
-    bank_account_holder: 'Andreas Nugroho', holder_relationship: 'Diri sendiri', updated_at: now,
+    bank_account_holder: 'Andreas Nugroho', holder_relationship: 'Pribadi', updated_at: now,
   });
 
   const scales = {};
@@ -195,7 +195,7 @@ exports.seed = async (knex) => {
       });
     }
   };
-  const registrationItems = [['SPP / BPP', 2500000], ['Layanan kemahasiswaan', config.studentServiceFee]];
+  const registrationItems = [['SPP', 1500000], ['BPP', 1000000], ['Layanan kemahasiswaan', config.studentServiceFee]];
 
   const enrollments = {};
   for (const [index, paid, classes, status] of [
